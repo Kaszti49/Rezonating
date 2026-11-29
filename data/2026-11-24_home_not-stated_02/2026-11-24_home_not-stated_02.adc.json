@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "session": "2026-11-24_home_not-stated_02",
+  "node": "rzn-601aac",
+  "firmware": "bringup-0.3.0",
+  "start_utc": "2026-11-24T14:19:14.129Z",
+  "sample_rate": 1996,
+  "sample_rate_nominal": 2000,
+  "sample_rate_measured": 1996.1691,
+  "stream": "adc_raw",
+  "clock": "ltc6903",
+  "first_sample": 0,
+  "t_dev_us": 634051078,
+  "loss": {
+    "device": 152,
+    "link": 0,
+    "host": 0
+  },
+  "link": "usb",
+  "kind": "continuous",
+  "channels": [
+    {
+      "ch": 0,
+      "head": "geophone/sm24",
+      "serial": "unknown",
+      "units": "V",
+      "scale": 3.5762788286319847e-08,
+      "gain": 4,
+      "position_m": [
+        -0.0615,
+        0.0
+      ]
+    },
+    {
+      "ch": 1,
+      "head": "geophone/sm24",
+      "serial": "unknown",
+      "units": "V",
+      "scale": 3.5762788286319847e-08,
+      "gain": 4,
+      "position_m": [
+        0.0615,
+        0.0
+      ]
+    }
+  ],
+  "protocol": "walk-pass-v1",
+  "notes": "rzlab: frames=141912; rate_source=fit; ended=stop\nTAP TEST not walking. Hand taps on the right side, moving further away. Shunts as Kaszti states: left 940 ohm, right 1000 ohm. Channel-to-side mapping assumed ch0 left. Floor, spots and tap object not stated. Label other = the right block.",
+  "labels": [
+    {
+      "t0": 6.212925851703407,
+      "t1": 71.00350701402806,
+      "i0": 12401,
+      "i1": 141723,
+      "src": "key",
+      "unc_ms": 12.4,
+      "label": "other"
+    }
+  ]
+}
