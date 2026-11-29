@@ -44,9 +44,9 @@
           <dd>{REASON_TEXT[last.reason]}</dd>
           <dt>This walk</dt>
           <dd>{last.walk_steps >= 2 ? SIDE_WORD[last.walk_side] : 'needs 2 steps'}</dd>
-          <dt>Loudness</dt>
+          <dt>Strength</dt>
           <dd>ch0 {Math.round(last.amp[0])}, ch1 {Math.round(last.amp[1])} (ratio {last.ratio.toFixed(2)})</dd>
-          <dt>Time gap</dt>
+          <dt>Who felt it first</dt>
           <dd>{last.reason === 'first' ? `${SIDE_WORD[last.side].toLowerCase()} heard it ${Math.round(last.lead_s * 1e6)} µs first` : `${Math.round(last.tau_s * 1e6)} µs (not clear)`}</dd>
         </dl>
       {:else}
@@ -82,10 +82,12 @@
     </div>
 
     <div class="card">
-      <header><h2>Counts</h2></header>
-      <p class="small">
-        LEFT {st?.sides?.left ?? 0} · RIGHT {st?.sides?.right ?? 0} · FRONT, BACK or FAR {st?.sides?.same ?? 0}
-      </p>
+      <header><h2>Steps heard</h2></header>
+      <div class="counts">
+        <div><b>{st?.sides?.left ?? 0}</b><span><i class="l"></i>left</span></div>
+        <div><b>{st?.sides?.same ?? 0}</b><span><i class="n"></i>not sure</span></div>
+        <div><b>{st?.sides?.right ?? 0}</b><span><i class="r"></i>right</span></div>
+      </div>
       <p class="small">Steps {st?.steps ?? 0} · skipped: lost samples {st?.skipped_gaps ?? 0}, clipped {st?.skipped_clipped ?? 0}</p>
     </div>
   </aside>
@@ -167,6 +169,39 @@
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
+  }
+  .counts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 4px 0 6px;
+  }
+  .counts b {
+    display: block;
+    font-size: 26px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .counts span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .counts i {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+  }
+  i.l {
+    background: var(--side-left);
+  }
+  i.r {
+    background: var(--side-right);
+  }
+  i.n {
+    background: var(--side-none);
   }
   @media (max-width: 900px) {
     .locate {

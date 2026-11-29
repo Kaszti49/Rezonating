@@ -41,10 +41,10 @@
   ];
   const LIGHT: [number, number, number][] = [
     [255, 255, 255],
-    [183, 211, 246],
-    [85, 152, 231],
-    [28, 92, 171],
-    [13, 54, 107],
+    [200, 230, 236],
+    [95, 176, 198],
+    [26, 138, 168],
+    [11, 79, 97],
   ];
 
   function ramp(t: number, stops: [number, number, number][]): [number, number, number] {
@@ -142,7 +142,7 @@
     g.clearRect(0, 0, w, h);
     const pw = w - PAD_L - 4;
     const ph = h - PAD_B - 4;
-    const cs = getComputedStyle(document.documentElement);
+    const cs = getComputedStyle(box);
     g.fillStyle = cs.getPropertyValue('--muted');
     g.font = '10.5px system-ui, sans-serif';
     g.textBaseline = 'middle';
@@ -153,7 +153,7 @@
     g.textAlign = 'right';
     g.fillText('now', w - 4, h - 8);
     if (!cols.length || bins === 0 || !floored) return;
-    const stops = app.theme === 'light' ? LIGHT : DARK;
+    const stops = app.theme === 'light' || box.closest('.care') ? LIGHT : DARK;
     off.width = COLS;
     off.height = bins;
     const og = off.getContext('2d');

@@ -27,6 +27,28 @@ export interface ExperimentResult {
   score: ScoreRow[];
 }
 
+/** The newest finished side test (the newest done experiment with a score table), or null. */
+export function sideTest(all: ExperimentResult[] | null): ExperimentResult | null {
+  return all ? ([...all].reverse().find((e) => e.status === 'done' && e.score.length > 0) ?? null) : null;
+}
+
+/** Steps given a side that were right, over all steps given a side: [right, sided]. "Not sure" steps are not in it. */
+export function sidedScore(test: ExperimentResult | null): [number, number] {
+  let right = 0;
+  let wrong = 0;
+  for (const r of test?.score ?? []) {
+    right += r.right;
+    wrong += r.wrong;
+  }
+  return [right, right + wrong];
+}
+
+/** "Left _01" -> "Walk 1 · left"; any other set name is kept. */
+export function walkName(set: string, i: number): string {
+  const m = /^(left|right)\b/i.exec(set.trim());
+  return m ? `Walk ${i + 1} · ${m[1].toLowerCase()}` : set;
+}
+
 export const homeApi = {
   results: () => request<{ experiments: ExperimentResult[] }>('GET', '/api/home/results'),
 };
@@ -137,18 +159,18 @@ export function deviceChecks(status: StatusEvent | null, locate: LocateState | n
   const bad = link?.bad_frames ?? 0;
   out.push(
     link === null
-      ? { id: 'link', label: 'Link', state: 'wait', detail: 'waiting' }
+      ? { id: 'link', label: 'Connection', state: 'wait', detail: 'waiting' }
       : link.stale || bad > 0
-        ? { id: 'link', label: 'Link', state: 'warn', detail: link.stale ? 'no data' : `${bad} bad frames` }
-        : { id: 'link', label: 'Link', state: 'ok', detail: 'clean' },
+        ? { id: 'link', label: 'Connection', state: 'warn', detail: link.stale ? 'no data' : `${bad} bad frames` }
+        : { id: 'link', label: 'Connection', state: 'ok', detail: 'clean' },
   );
   const rate = raw?.rate_hz_fit ?? raw?.rate_hz_status ?? null;
-  if (raw === null || rate === null) out.push({ id: 'rate', label: 'Sample rate', state: 'wait', detail: 'measuring' });
+  if (raw === null || rate === null) out.push({ id: 'rate', label: 'Timing', state: 'wait', detail: 'measuring' });
   else {
     const off = (100 * (rate - raw.nominal_hz)) / raw.nominal_hz;
     out.push({
       id: 'rate',
-      label: 'Sample rate',
+      label: 'Timing',
       state: Math.abs(off) <= RATE_LIMIT_PCT ? 'ok' : 'warn',
       detail: `${off >= 0 ? '+' : '−'}${Math.abs(off).toFixed(2)} %`,
     });
@@ -157,16 +179,16 @@ export function deviceChecks(status: StatusEvent | null, locate: LocateState | n
   const lost = loss === null ? null : loss.device + loss.link + loss.host;
   out.push(
     lost === null
-      ? { id: 'loss', label: 'Lost samples', state: 'wait', detail: 'counting' }
-      : { id: 'loss', label: 'Lost samples', state: lost === 0 ? 'ok' : 'warn', detail: lost.toLocaleString('en') },
+      ? { id: 'loss', label: 'Data lost', state: 'wait', detail: 'counting' }
+      : { id: 'loss', label: 'Data lost', state: lost === 0 ? 'ok' : 'warn', detail: lost.toLocaleString('en') },
   );
   const h = locate?.health ?? null;
   out.push(
     h === null || h.agree === null
-      ? { id: 'pair', label: 'Geophone pair', state: 'wait', detail: 'needs 5 steps' }
+      ? { id: 'pair', label: 'Sensors agree', state: 'wait', detail: 'needs 5 steps' }
       : {
           id: 'pair',
-          label: 'Geophone pair',
+          label: 'Sensors agree',
           state: h.agree >= AGREE_MIN ? 'ok' : 'warn',
           detail: `${Math.round(100 * h.agree)} % alike`,
         },

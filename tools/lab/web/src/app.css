@@ -751,3 +751,58 @@ kbd {
 .wrap {
   overflow-wrap: anywhere;
 }
+
+
+/* ------------------------------------------------------------------ care look (stage screens: Connect and Home)
+   Calm care-tech: warm off-white, white cards, one teal accent. Scoped: the Lab pages keep their own theme.
+   Side pair and result colours checked with the dataviz validator (light, on #ffffff). */
+.care {
+  --bg: #f4f7f7;
+  --panel: #ffffff;
+  --panel2: #f0f4f5;
+  --line: #e2e8ea;
+  --line2: #cdd6d9;
+  --text: #15252a;
+  --muted: #5a6b70;
+  --accent: #0f7f86;
+  --accent-soft: rgba(15, 127, 134, 0.1);
+  --ok: #2f9e5f;
+  --warn: #b7791f;
+  --err: #c2410c;
+  --err-bg: rgba(194, 65, 12, 0.08);
+  --axis: #5a6b70;
+  --grid: rgba(21, 37, 42, 0.07);
+  --side-left: #1a8aa8;
+  --side-right: #e0703a;
+  --side-none: #9aa8ad;
+  --good: #2f9e5f;
+  --bad: #c2410c;
+  --tone-0: #9fd0dd;
+  --tone-1: #1a8aa8;
+  --tone-2: #0b4f61;
+  --heat-0: #ffffff;
+  --heat-1: #5fb0c6;
+  --heat-2: #0b4f61;
+  --shadow: 0 1px 2px rgba(16, 40, 48, 0.05), 0 6px 20px rgba(16, 40, 48, 0.06);
+  --display: 'Segoe UI Variable Display', 'Segoe UI Variable Text', var(--sans);
+  --body: 'Segoe UI Variable Text', var(--sans);
+  color-scheme: light;
+  color: var(--text);
+  font-family: var(--body);
+}
+.care button {
+  color: var(--text);
+  background: var(--panel);
+  border-color: var(--line2);
+}
+.care button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.care :focus-visible {
+  outline-color: var(--accent);
+}
+.care .tip {
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}

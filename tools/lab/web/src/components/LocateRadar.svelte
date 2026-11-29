@@ -47,7 +47,7 @@
   });
 
   function css(name: string): string {
-    return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888';
+    return getComputedStyle(box ?? document.documentElement).getPropertyValue(name).trim() || '#888';
   }
 
   function draw(): void {
@@ -69,7 +69,7 @@
     const now = performance.now();
     const cx = w / 2;
     const cy = h / 2;
-    const R = Math.min(w, h) / 2 - (labels ? 26 : 8);
+    const R = labels ? Math.min(w / 2 - 56, h / 2 - 26) : Math.min(w, h) / 2 - 8;
     const left = css('--side-left');
     const right = css('--side-right');
     const none = css('--side-none');
@@ -88,9 +88,9 @@
     // sweep
     if (!still) {
       const a = ((now % SWEEP_MS) / SWEEP_MS) * Math.PI * 2;
-      const accent = css('--side-left');
+      const accent = css('--accent');
       for (let i = 0; i < 26; i++) {
-        g.globalAlpha = 0.13 * (1 - i / 26);
+        g.globalAlpha = 0.07 * (1 - i / 26);
         g.fillStyle = accent;
         g.beginPath();
         g.moveTo(cx, cy);
@@ -130,21 +130,21 @@
     }
     for (const id of seenAt.keys()) if (!steps.some((x) => x.id === id)) seenAt.delete(id);
 
-    // the device with its two geophones
+    // the device (its case) with its two geophones
     const dr = Math.max(15, R * 0.12);
     g.beginPath();
-    g.arc(cx, cy, dr, 0, Math.PI * 2);
+    g.roundRect(cx - dr * 1.25, cy - dr * 0.72, dr * 2.5, dr * 1.44, dr * 0.35);
     g.fillStyle = css('--panel2');
     g.fill();
     g.lineWidth = 1.5;
     g.strokeStyle = css('--line2');
     g.stroke();
     for (const [x, col] of [
-      [-dr * 0.48, left],
-      [dr * 0.48, right],
+      [-dr * 0.62, left],
+      [dr * 0.62, right],
     ] as const) {
       g.beginPath();
-      g.arc(cx + x, cy, dr * 0.2, 0, Math.PI * 2);
+      g.arc(cx + x, cy, dr * 0.24, 0, Math.PI * 2);
       g.fillStyle = col;
       g.fill();
     }
@@ -152,23 +152,16 @@
     // how sure the walk's side is: "2 of 3 steps" under the device
     const agreement = walkAgreement(steps);
     if (agreement && last) {
-      g.font = '600 11px system-ui, sans-serif';
-      g.fillStyle = colour(last.walk_side);
-      g.textAlign = 'center';
-      g.textBaseline = 'top';
-      g.fillText(agreement, cx, cy + dr + 6);
-    }
-    if (app.locate?.swap_sides) {
-      g.font = '600 10px system-ui, sans-serif';
+      g.font = '600 12px system-ui, sans-serif';
       g.fillStyle = muted;
       g.textAlign = 'center';
-      g.textBaseline = 'bottom';
-      g.fillText('left and right swapped', cx, cy - dr - 6);
+      g.textBaseline = 'top';
+      g.fillText(agreement, cx, cy + dr + 8);
     }
 
     if (labels) {
-      g.font = '600 11px system-ui, sans-serif';
-      g.fillStyle = muted;
+      g.font = '600 12.5px system-ui, sans-serif';
+      g.fillStyle = css('--text');
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.fillText('FRONT', cx, cy - R - 13);

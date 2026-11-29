@@ -56,6 +56,11 @@ def test_reads_frontmatter_and_the_first_score_table(tmp_path: Path) -> None:
     assert [r["set"] for r in e["score"]] == ["08:53 left", "09:40 right"]  # no dashes, no total
 
 
+def test_inline_code_in_a_set_name_is_shown_as_plain_text() -> None:
+    body = "| Set | Right | Same | Wrong |\n| --- | --- | --- | --- |\n| Left `_01` | 37 | 25 | 5 |\n"
+    assert score_table(body) == [{"set": "Left _01", "right": 37, "same": 25, "wrong": 5}]
+
+
 def test_a_running_experiment_has_no_value(tmp_path: Path) -> None:
     text = NOTE.replace("metric_value: 81.3", "metric_value:").replace("status: done", "status: running")
     e = read_experiments(_vault(tmp_path, EXP_004_Rule_C=text))[0]

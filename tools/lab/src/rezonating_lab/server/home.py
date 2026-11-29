@@ -50,7 +50,7 @@ def score_table(body: str) -> list[dict]:
                 break
             c = _cells(row)
             if len(c) == 4 and c[0].lower() != "total" and all(re.fullmatch(r"\d+", x) for x in c[1:]):
-                rows.append({"set": c[0], "right": int(c[1]), "same": int(c[2]), "wrong": int(c[3])})
+                rows.append({"set": c[0].replace("`", "").strip(), "right": int(c[1]), "same": int(c[2]), "wrong": int(c[3])})
         return rows
     return []
 
