@@ -216,3 +216,13 @@ Append-only. Newest at the bottom. One entry per Claude session.
 - **Left open:** the radar not yet looked at by a person; sidecars of `_01` to `_04` give ch0 the left position (written before the coin test); distances not labelled; the 90 % is in-sample; soak flag.
 - **Next session should:** ask Kaszti how the radar looks on the real board, then record a labelled distance series (1 to 4 m, left and right) on another day and score it with today's limits unchanged.
 
+## 2026-11-29 (desktop-db0e1qv, off day)
+- **Did:**
+  - Audited all 9 Lab screens from headless-Chrome screenshots (simulator, 1366 to 1920 px, dark and light) and researched dashboard practice for selling at OTIO (5-second rule, colour only for meaning, fewer charts, live demo as the peak, honest numbers).
+  - Rebuilt the stage screens in a calm care-tech look (light, white cards, one teal accent, scoped as `.care` tokens in `app.css`; the Lab pages are unchanged). Connect: "Rezon hears footsteps through the floor." Home: a live headline sentence, KPI cards (Steps heard; Side accuracy in tests 90 %, 267 of 298 sided steps, 1 person, early result; Device ring counting only known checks), live vibration, "Tested on a real floor" (Walk 1–6 bars and the HARMAN 6 of 6 line), a Details toggle (plain check names and the heat map), a Present button (full screen), swap moved to the Lab menu. Radar: readable labels, case shape, soft sweep, no duplicate swap text. Locate: counts as numbers, plainer labels.
+  - Fixed backticks leaking into result row names (`server/home.py`, test added).
+  - Installed the Lab desktop shortcut on desktop-db0e1qv and started it.
+- **Playbooks:** ml-training, dataviz (palette validated: left #1a8aa8, right #e0703a, wrong #c2410c), verify **PASS** (`npm run check` 0/0, build ok, `test_home.py` 6 passed, L0 gate pass), wrap-up. Flags: F-261129-ac2d (scope), F-261129-3435 (correction note).
+- **Decided with the team:** Kaszti: stage polish only (Connect, Home, Locate, Present) before OTIO, care-tech look, laptop screen, English; the Lab pages redesign waits until after OTIO.
+- **Left open:** the Lab pages redesign (Review warning overflow, Hungarian date placeholders, red Datasets chips without a data root, button styles, cramped Bench toolbar, status strip overflow); two notes carry the id EXP-005; the retro is due.
+- **Next session should:** run the retro, then ask how the stage UI went at OTIO.
