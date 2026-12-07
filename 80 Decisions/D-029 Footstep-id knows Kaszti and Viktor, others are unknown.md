@@ -1,9 +1,11 @@
 ---
 type: decision
 id: D-029
-status: proposed
+status: accepted
 date: 2026-12-07
-decided_by: []
+decided_by:
+  - kaszti
+  - viktor
 tier: 1
 supersedes: "[[D-026 Year 1 order footstep-id first]]"
 ---
