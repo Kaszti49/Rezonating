@@ -5,7 +5,7 @@
   import { api, type ConnectRequest } from '../lib/api';
   import { app } from '../lib/store.svelte';
   import type { PortInfo } from '../lib/types';
-  import { locateApi, REASON_TEXT, walkAgreement } from '../lib/locate';
+  import { locateApi, REASON_TEXT, walkAgreement, walkerPace } from '../lib/locate';
   import { deviceChecks, homeApi, reducedMotion, sidedScore, sideTest, type ExperimentResult } from '../lib/home';
   import Core from './home/Core.svelte';
   import Counter from './home/Counter.svelte';
@@ -243,6 +243,7 @@
         <h1>Walk past the device to try it</h1>
       {/if}
       <p>{last ? why : 'Rezon feels each step through the floor and tells which side it came from.'}</p>
+      {#if last}<p class="who">{walkerPace(last, app.locate?.pace?.calibrated ?? false)}</p>{/if}
     </div>
 
     <div class="bento">
@@ -546,6 +547,11 @@
     margin: 6px 0 0;
     font-size: 15px;
     color: var(--muted);
+  }
+  .hero p.who {
+    margin-top: 2px;
+    color: var(--text, inherit);
+    font-weight: 600;
   }
 
   /* ---------------------------------------------------------------- the grid */

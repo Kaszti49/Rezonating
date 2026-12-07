@@ -425,6 +425,37 @@ def test_locator_publishes_steps_and_state(tmp_path) -> None:
     assert loc.view()["recent"] and loc.clear()["recent"] == []
 
 
+def test_steps_carry_the_walk_cadence_and_pace_from_pace_json(tmp_path) -> None:
+    """D-030: cadence from the walk's step times; the pace needs pace.json (pooled normal cadence, no person model)."""
+    ring = SampleRing(2, int(FS * 30))
+    mgr = FakeManager(ring)
+    loc = Locator(mgr, tmp_path / "locate.json")
+    assert loc.view()["pace"] == {"calibrated": False, "people": [], "error": None}
+    _feed_steps(loc, ring, [5e4] * 5, 0.5)
+    steps = [e for e in mgr.events if e["type"] == "locate_step"]
+    assert len(steps) == 5
+    assert [s["walk_cadence_spm"] is None for s in steps] == [True, True, False, False, False]
+    assert steps[-1]["walk_cadence_spm"] == pytest.approx(120.0, rel=0.03)
+    assert all(s["walk_pace"] is None and s["walker"] is None for s in steps)
+
+    (tmp_path / "pace.json").write_text(
+        json.dumps({"version": 1, "normal_spm": {"P1": 100.0, "*": 100.0}, "slow_margin": 0.1, "fast_margin": 0.1}),
+        encoding="utf-8",
+    )
+    ring2 = SampleRing(2, int(FS * 30))
+    mgr2 = FakeManager(ring2)
+    loc2 = Locator(mgr2, tmp_path / "locate.json")
+    assert loc2.view()["pace"] == {"calibrated": True, "people": ["P1"], "error": None}
+    _feed_steps(loc2, ring2, [5e4] * 5, 0.5)
+    steps = [e for e in mgr2.events if e["type"] == "locate_step"]
+    assert [s["walk_pace"] for s in steps] == [None, None, "fast", "fast", "fast"]
+    json.dumps(mgr2.events)
+
+    (tmp_path / "pace.json").write_text("{broken", encoding="utf-8")
+    bad = Locator(FakeManager(SampleRing(2, 100)), tmp_path / "locate.json")
+    assert bad.view()["pace"]["calibrated"] is False and "pace.json" in bad.view()["pace"]["error"]
+
+
 def test_locator_skips_and_counts_clipped_steps() -> None:
     ring = SampleRing(2, int(FS * 30))
     loc = Locator(FakeManager(ring), None)

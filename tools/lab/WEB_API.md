@@ -1407,13 +1407,18 @@ located either: `skipped_clipped`.
 ### Events (WebSocket)
 
 - `locate` (cached, in the snapshot): `{type, swap_sides, steps, sides: {left, right, same}, health, skipped_gaps,
-  skipped_clipped, noise_rms, fs_hz}`. Sent at start-up, once a second while data flows, after every step and command.
+  skipped_clipped, noise_rms, fs_hz, pace}`. Sent at start-up, once a second while data flows, after every step and command.
   `health`: `{rest: [ch0, ch1] (median codes over 2 s), quiet (noise floor, codes), agree (share of the last 20 steps where
   the geophones move alike, null before 5), agree_n, baseline: null | {rest, quiet, saved}, warnings: [text]}`.
+  `pace`: `{calibrated: bool (pace.json read), people: [pseudonyms with their own normal cadence], error: null | text}`.
 - `locate_step`: `{type, id, index (adc_raw sample index of the onset frame), epoch, side: "left"|"right"|"same",
   reason: "first"|"louder"|"same", walk_side (majority of the walk's last 3 steps), walk_steps, tau_s (arrival ch1 - ch0;
   positive: ch0 first), lead_s (how much earlier the side's geophone heard it; 0 unless reason is "first"), cc (-1..1;
   negative = channels in anti-phase), amp: [ch0, ch1] (band rms, codes), ratio (ch0 / ch1), agree}`.
+  Walk outputs (D-030): `walk_cadence_spm` (steps per minute from the median time between the walk's last 16 steps;
+  null below 3 steps), `walk_pace` (`"slow"|"normal"|"fast"`, null without a cadence or without `pace.json`), `walker`
+  (the pseudonym the walk vote named, or `"unknown"`; null for now: the Lab has no person model before two recorded days,
+  D-029). The pace uses the walker's own normal cadence, else the pooled one; rule and limits: `rezonating_ml.walk`.
 
 ### REST
 
@@ -1424,7 +1429,8 @@ located either: `skipped_clipped`.
 | `POST /api/locate/baseline` | | the view; today's rest and quiet levels are kept as the good ones. `409 no_signal` before any data |
 | `POST /api/locate/clear` | | the view with an empty `recent` |
 
-`swap_sides` and the baseline are kept in `locate.json` next to the Lab's `config.toml` (`%APPDATA%
+The pace limits are read from `pace.json` next to `locate.json` when it changes (`rezonating_ml.walk.PaceModel`, written
+by the pace fit after a labelled recording; pseudonyms only). `swap_sides` and the baseline are kept in `locate.json` next to the Lab's `config.toml` (`%APPDATA%
 zlab\` on Windows).
 
 ## 16. Home

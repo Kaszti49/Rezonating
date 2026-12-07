@@ -1,7 +1,7 @@
 <script lang="ts">
   // Locate: which side did a step come from? First, else much louder, else front/back/far. WEB_API.md section 15.
   import { app } from '../lib/store.svelte';
-  import { locateApi, REASON_TEXT, SIDE_WORD } from '../lib/locate';
+  import { locateApi, REASON_TEXT, SIDE_WORD, walkerPace } from '../lib/locate';
   import LocateRadar from './LocateRadar.svelte';
 
   let ripples = $state(true);
@@ -44,6 +44,8 @@
           <dd>{REASON_TEXT[last.reason]}</dd>
           <dt>This walk</dt>
           <dd>{last.walk_steps >= 2 ? SIDE_WORD[last.walk_side] : 'needs 2 steps'}</dd>
+          <dt>Who and pace</dt>
+          <dd>{walkerPace(last, st?.pace?.calibrated ?? false)}</dd>
           <dt>Strength</dt>
           <dd>ch0 {Math.round(last.amp[0])}, ch1 {Math.round(last.amp[1])} (ratio {last.ratio.toFixed(2)})</dd>
           <dt>Who felt it first</dt>

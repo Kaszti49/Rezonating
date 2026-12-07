@@ -1,7 +1,7 @@
 {
   "schema": 0,
   "id": "footstep-id",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "name": "Footstep person ID",
   "engine": "classifier",
   "requires": {
@@ -13,9 +13,10 @@
   "trigger": { "type": "sta_lta", "sta_ms": 50, "lta_ms": 2000, "ratio": 3.5, "pre_ms": 100, "post_ms": 400 },
   "features": "footstep_v2",
   "model": "model.tflite",
-  "labels": ["P1", "P2", "P3", "unknown"],
+  "labels": ["P1", "P2", "unknown"],
   "outputs": [
     { "key": "person", "entity": "sensor", "name": "Last person" },
+    { "key": "pace", "entity": "sensor", "name": "Walking pace" },
     { "key": "step", "entity": "event", "name": "Footstep" }
   ]
 }

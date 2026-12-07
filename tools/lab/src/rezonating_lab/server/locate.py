@@ -3,7 +3,9 @@
 
 Events (WebSocket, JSON):
 - ``locate`` (cached, part of the snapshot): the sides switch and counters.
-- ``locate_step``: one step.
+- ``locate_step``: one step, with the walk's cadence and pace (D-030). The pace limits come from ``pace.json``
+  next to ``locate.json`` (machine state, pseudonyms only; written by ``rezonating_ml.walk.fit_pace_model``). There is
+  no person model in the Lab yet, so ``walker`` is null and the pace uses the pooled normal cadence.
 
 Display maths only (D-017). Every step window that holds a lost sample is skipped and counted (``skipped_gaps``). A
 window with a clipped sample is too (``skipped_clipped``): its loudness and its timing are wrong.
@@ -21,6 +23,8 @@ from typing import Any
 
 import numpy as np
 
+from rezonating_ml.walk import PaceModel, cadence_spm
+
 from ..core.locate import decide, measure, walk_side
 from ..link import codec
 
@@ -28,7 +32,8 @@ PRE_S = 0.05  # step window before the onset frame
 POST_S = 0.15  # and after it (2026-11-26: 0.30 s took in the floor's ringing and blurred the timing)
 FULL_SCALE = 2**23  # codes; a window that touches it is clipped
 RECENT_KEPT = 60
-WALK_GAP_S = 2.0  # steps closer than this belong to one walk
+WALK_GAP_S = 2.0  # steps closer than this belong to one walk (rezonating_ml.walk.WALK_GAP_S)
+CADENCE_STEPS = 16  # a walk's cadence is taken over its last this many steps
 HEALTH_EVERY_S = 1.0  # the rig health is worked out this often
 HEALTH_WINDOW_S = 2.0  # over this much signal
 HEALTH_STEPS = 20  # agreement of the geophones: over this many steps
@@ -158,6 +163,11 @@ class Locator:
         self.swap_sides = False
         self.baseline: dict | None = None  # rest and quiet levels of a day when the rig was fine
         self._load()
+        self.pace_path = state_path.with_name("pace.json") if state_path is not None else None
+        self.pace_model: PaceModel | None = None
+        self.pace_error: str | None = None
+        self._pace_mtime: float | None = None
+        self._load_pace()
         self._lock = threading.Lock()
         self._ring: Any = None
         self._epoch = -1
@@ -171,6 +181,7 @@ class Locator:
         self.sides = {"left": 0, "right": 0, "same": 0}
         self._walk: deque[str] = deque(maxlen=8)
         self._walk_last = -(10**12)
+        self._walk_onsets: deque[int] = deque(maxlen=CADENCE_STEPS)
         self._rest: list[float] | None = None
         self._health_at = 0.0
         self._next_id = 1
@@ -189,6 +200,32 @@ class Locator:
                         self.baseline = b
             except (OSError, ValueError, TypeError, AttributeError):
                 pass
+
+    def _load_pace(self) -> None:
+        """(Re)read ``pace.json`` when it changed; a missing file means no pace, a broken one says why."""
+        if self.pace_path is None:
+            return
+        try:
+            mtime = self.pace_path.stat().st_mtime
+        except OSError:
+            self.pace_model, self.pace_error, self._pace_mtime = None, None, None
+            return
+        if mtime == self._pace_mtime:
+            return
+        self._pace_mtime = mtime
+        try:
+            self.pace_model = PaceModel.from_dict(json.loads(self.pace_path.read_text(encoding="utf-8")))
+            self.pace_error = None
+        except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+            self.pace_model, self.pace_error = None, f"{self.pace_path.name}: {exc}"
+
+    def _pace_view(self) -> dict:
+        m = self.pace_model
+        return {
+            "calibrated": m is not None,
+            "people": sorted(k for k in m.normal_spm if k != "*") if m else [],
+            "error": self.pace_error,
+        }
 
     def _save(self) -> None:
         if self.state_path is None:
@@ -216,6 +253,7 @@ class Locator:
                 "skipped_clipped": self.skipped_clipped,
                 "noise_rms": self._det.noise_rms if self._det else None,
                 "fs_hz": self._det.fs_hz if self._det else None,
+                "pace": self._pace_view(),
                 "recent": list(self.recent),
             }
 
@@ -297,6 +335,7 @@ class Locator:
             self._det = StepDetector(fs)
             self._pending = []
             self._walk.clear()
+            self._walk_onsets.clear()
             self._walk_last = -(10**12)
             self._rest = None
         det = self._det
@@ -347,8 +386,14 @@ class Locator:
         fix = decide(measure(w, fs), self.swap_sides)
         if onset - self._walk_last > WALK_GAP_S * fs:
             self._walk.clear()
+            self._walk_onsets.clear()
         self._walk_last = onset
         self._walk.append(fix.side)
+        self._walk_onsets.append(onset)
+        self._load_pace()
+        cadence = cadence_spm(np.asarray(self._walk_onsets, dtype=np.float64) / fs)
+        walker = None  # no person model in the Lab yet (D-029 needs two recorded days first)
+        pace = self.pace_model.pace(cadence, walker) if self.pace_model is not None else None
         ev = {
             "type": "locate_step",
             "id": self._next_id,
@@ -356,6 +401,9 @@ class Locator:
             "epoch": self._epoch,
             "walk_side": walk_side(self._walk),
             "walk_steps": len(self._walk),
+            "walk_cadence_spm": cadence,
+            "walk_pace": pace,
+            "walker": walker,
             **_finite(fix.to_dict()),
         }
         with self._lock:

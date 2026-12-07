@@ -26,6 +26,8 @@ export interface LocateState {
   skipped_clipped: number;
   noise_rms: number | null;
   fs_hz: number | null;
+  /** The pace limits (pace.json next to locate.json, D-030). */
+  pace?: { calibrated: boolean; people: string[]; error: string | null };
   recent?: LocateStep[];
 }
 
@@ -40,6 +42,12 @@ export interface LocateStep {
   /** Majority of the walk's last three steps. */
   walk_side: Side;
   walk_steps: number;
+  /** Steps per minute over the walk's last steps; null below 3 steps (D-030). */
+  walk_cadence_spm?: number | null;
+  /** null without a cadence or before the pace is calibrated. */
+  walk_pace?: Pace | null;
+  /** The pseudonym the walk vote named, or "unknown"; null while the Lab has no person model (D-029). */
+  walker?: string | null;
   tau_s: number;
   /** How much earlier the side's geophone heard it (0 unless `reason` is first). */
   lead_s: number;
@@ -57,6 +65,20 @@ export const REASON_TEXT: Record<LocateStep['reason'], string> = {
   louder: 'much louder on that side',
   same: 'no clear difference',
 };
+
+export type Pace = 'slow' | 'normal' | 'fast';
+export const PACE_WORD: Record<Pace, string> = { slow: 'slow walk', normal: 'normal walk', fast: 'fast walk' };
+
+/** Who walked and how fast, for example "P1 · fast walk (131 steps/min)". Pseudonyms only: no names in the Lab yet. */
+export function walkerPace(s: LocateStep | null, calibrated: boolean): string {
+  if (!s) return '';
+  const who = s.walker == null ? 'Walker not known yet' : s.walker === 'unknown' ? 'Unknown walker' : s.walker;
+  const spm = s.walk_cadence_spm;
+  if (spm == null) return `${who} · pace after 3 steps`;
+  const rate = `${Math.round(spm)} steps/min`;
+  if (s.walk_pace) return `${who} · ${PACE_WORD[s.walk_pace]} (${rate})`;
+  return `${who} · ${rate}${calibrated ? '' : ' (pace not calibrated yet)'}`;
+}
 
 /** A step the radar draws solid: heard first by at least this much (smaller leads are drawn hollow). */
 export const CLEAR_LEAD_S = 0.3e-3;
