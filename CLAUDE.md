@@ -56,6 +56,9 @@ change in `firmware/`, `ml/`, `tools/`, `schemas/` or `packs/` and after researc
 order or a decision. Skip `verify` for vault housekeeping and plain text.
 
 **Escalation ladder.** Log each step: `python .claude/scripts/ledger.py add --playbook <p> --kind <k> --summary "…"`.
+- **A command or tool call fails:** say in one line what failed and why before trying again, and change something
+  (an absolute path, a script file instead of a long one-liner). The same call failing twice is a stop: tell the
+  person.
 - **L0 gate** (Stop hook, automatic): the checks for the files edited since they last passed run
   (`.claude/scripts/checks.py`); two fix rounds, then a `gate-fail` flag is logged.
 - **L1 verify**: PASS → done. FLAG → log the findings (`--kind review`) and fix them.

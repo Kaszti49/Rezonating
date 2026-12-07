@@ -295,6 +295,21 @@ class TestHooks(unittest.TestCase):
         self.assertIn("Today is", ctx)
         self.assertIn("Ledger", ctx)
         self.assertNotIn("Retro due", ctx)
+        self.assertNotIn("Lab UI", ctx)  # no tools/lab/web history in the sandbox: no line
+
+    def test_session_start_warns_about_a_stale_lab_ui(self):  # P-004
+        self.sb.write("tools/lab/web/src/app.css", "body {}\n")
+        self.sb.git("add", "-A")
+        self.sb.git("commit", "-qm", "web")
+        ctx = lambda: self.sb.hook("session_start", {"source": "startup"})[1]["hookSpecificOutput"]["additionalContext"]  # noqa: E731
+        self.assertIn("Lab UI is not built here", ctx())
+        built = Path(self.sb.write("tools/lab/src/rezonating_lab/static/index.html", "<html></html>\n"))
+        old = time.time() - 30 * 86400
+        os.utime(built, (old, old))
+        self.assertIn("Lab UI build is older than the last tools/lab/web commit", ctx())
+        new = time.time() + 60
+        os.utime(built, (new, new))
+        self.assertNotIn("Lab UI", ctx())
 
 
 class TestLedger(unittest.TestCase):

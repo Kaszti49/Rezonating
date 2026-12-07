@@ -62,6 +62,24 @@ def git_summary() -> str:
     )
 
 
+def lab_ui_note() -> str | None:
+    """One line when the Lab's static UI build is missing or older than the last tools/lab/web commit (P-004)."""
+    static = rzlib.ROOT / "tools" / "lab" / "src" / "rezonating_lab" / "static"
+    rc, out = rzlib.git(["log", "-1", "--format=%ct %cs", "--", "tools/lab/web"])
+    if rc != 0 or len(out.split()) != 2:
+        return None
+    ts, day = out.split()
+    files = [p for p in static.rglob("*") if p.is_file()] if static.is_dir() else []
+    if not files:
+        return "Lab UI is not built here: run `rzlab build-ui` (or the launcher's setup) before serving the Lab."
+    if max(p.stat().st_mtime for p in files) < int(ts):
+        return (
+            f"Lab UI build is older than the last tools/lab/web commit ({day}): run `rzlab build-ui` "
+            "(or the launcher's setup) before serving the Lab."
+        )
+    return None
+
+
 def cleanup_state(days: int = 14) -> None:
     cutoff = time.time() - days * 86400
     for p in rzlib.STATE.rglob("*") if rzlib.STATE.exists() else []:
@@ -99,6 +117,9 @@ def main() -> int:
     if ol:
         lines.append(ol)
     lines.append(git_summary())
+    ui = lab_ui_note()
+    if ui:
+        lines.append(ui)
 
     daily = rzlib.ROOT / "70 Journal" / "Daily" / f"{today.isoformat()}.md"
     lines.append(
