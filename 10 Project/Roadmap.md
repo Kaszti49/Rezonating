@@ -23,6 +23,8 @@ We work on **Monday and Tuesday** only, so every date falls on one of those days
 
 **2026-11-23: footstep-id also tells the side of a step** ([[D-027 Footstep-id tells the side of a step]], proposed): left or right of the device, from the two geophones in the case (about 123 mm apart). Worked on together with person ID; its target is not set yet. The same day it was widened to a bearing (front/back mirrored) plus a distance band, shown live on the Lab's new Locate page for OTIO.
 
+**2026-12-07: the 85 % counts per walk.** Kaszti chose that footstep-id is scored with one answer per pass past the device, from all its steps; the per-step accuracy is reported too. Research: [[Footstep person ID methods]].
+
 ```mermaid
 gantt
     title Year 1

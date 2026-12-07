@@ -3,7 +3,7 @@ type: pack
 stage: design
 order_no: 1
 head: geophone
-metric: person-ID accuracy (%)
+metric: person-ID accuracy per walk (%)
 target_value: 85
 best_value:
 repo_path: packs/footstep-id/pack.json
@@ -17,7 +17,9 @@ await dv.view("90 Meta/Views/rz", {section: "packCard"})
 ```
 
 ## Method
-Event trigger (STA/LTA) → step features → classifier with an "unknown" reject. Enrol each household member with walk-pass recordings.
+**Target:** ≥ 85 % of walks with 3 people (one answer per pass past the device, from all its steps); the per-step accuracy is reported next to it (Kaszti, 2026-12-07). Methods from the literature: [[Footstep person ID methods]].
+
+Event trigger (STA/LTA) → step features → classifier with an "unknown" reject → one vote per walk. Enrol each household member with walk-pass recordings.
 
 **Where the step came from (D-027):** the two geophones in the case are about 123 mm apart. Floor waves travel at 30–300 m/s, so a step reaches one geophone up to 0.4–4 ms before the other (0.8–8 samples at 2 kSPS).
 - **Side:** from the sub-sample arrival-time difference (cross-correlation of the two channels around the trigger), backed by the amplitude ratio.
