@@ -1,0 +1,79 @@
+# Machine-readable walk-pass-v2 (the human version is walk-pass-v2.md; keep the two in step).
+# Read by the Lab's protocol runner (tools/lab, rezonating_lab.recorder.protocol); the format is described in
+# walk-pass-v1.yaml. v2 runs several short for_each_person rounds in a row, so the people take turns
+# (P1, P2, P3, P1, ...) instead of walking all their passes in one block.
+format: 1
+protocol: walk-pass-v2
+title: Walk passes for footstep-id, people taking turns
+pack: footstep-id
+doc: walk-pass-v2.md
+labels: [silence, walk]
+steps:
+  - id: silence-start
+    kind: timed
+    label: silence
+    duration_s: 60
+    fills: {}
+    instructions: Nobody moves or walks. 60 s of silence at the start of the session.
+  - for_each_person:
+      - id: r1-normal-shoes-on
+        kind: passes
+        label: walk
+        passes: 10
+        fills: {person: $person, pace: normal, shoes: true}
+        instructions: Round 1. Normal pace, shoes on. Walk the 4 m line once, stop past the end mark, wait 3 s; the next pass walks back.
+  - for_each_person:
+      - id: r2-slow-shoes-on
+        kind: passes
+        label: walk
+        passes: 5
+        fills: {person: $person, pace: slow, shoes: true}
+        instructions: Round 2. Slow, as if carrying a full cup. Shoes on.
+  - for_each_person:
+      - id: r3-fast-shoes-on
+        kind: passes
+        label: walk
+        passes: 5
+        fills: {person: $person, pace: fast, shoes: true}
+        instructions: Round 3. Fast, late for the bus, no running. Shoes on.
+  - for_each_person:
+      - id: r4-normal-shoes-on
+        kind: passes
+        label: walk
+        passes: 10
+        fills: {person: $person, pace: normal, shoes: true}
+        instructions: Round 4. Normal pace, shoes on.
+  - for_each_person:
+      - id: r5-normal-shoes-off
+        kind: passes
+        label: walk
+        passes: 10
+        fills: {person: $person, pace: normal, shoes: false}
+        instructions: Round 5. Normal pace, shoes off (socks).
+  - for_each_person:
+      - id: r6-normal-shoes-on
+        kind: passes
+        label: walk
+        passes: 10
+        fills: {person: $person, pace: normal, shoes: true}
+        instructions: Round 6. Normal pace, shoes on again.
+  - for_each_person:
+      - id: r7-slow-shoes-on
+        kind: passes
+        label: walk
+        passes: 5
+        fills: {person: $person, pace: slow, shoes: true}
+        instructions: Round 7. Slow, shoes on.
+  - for_each_person:
+      - id: r8-fast-shoes-on
+        kind: passes
+        label: walk
+        passes: 5
+        fills: {person: $person, pace: fast, shoes: true}
+        instructions: Round 8. Fast, shoes on.
+  - id: silence-end
+    kind: timed
+    label: silence
+    duration_s: 60
+    fills: {}
+    instructions: Nobody moves or walks. 60 s of silence at the end, to see if the background drifted.
