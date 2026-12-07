@@ -153,6 +153,7 @@ def test_runner_endpoints_errors_and_starting_mid_recording(tmp_path):
         assert opts["protocols"] == [
             "walk-pass-v1",
             "locate-spots-v1",
+            "stranger-pass-v1",
             "walk-pass-v2",
         ]  # kill-test-phone is no longer offered
         proto = client.get("/api/record/protocols/walk-pass-v1").json()

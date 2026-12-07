@@ -59,7 +59,8 @@ def test_footstep_id_stages():
         "features": "ok",
         "model": NOT_AVAILABLE,
     }
-    assert "footstep_v1" in next(s for s in pipe.stages if s.name == "features").detail
+    feats = json.loads(Path(FOOTSTEP).read_text(encoding="utf-8"))["features"]
+    assert feats in next(s for s in pipe.stages if s.name == "features").detail
     model = next(s for s in pipe.stages if s.name == "model")
     assert model.detail == "no model loaded (pack names model.tflite; TFLite export comes later)"
 

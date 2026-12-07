@@ -1,10 +1,11 @@
 # Machine-readable walk-pass-v2 (the human version is walk-pass-v2.md; keep the two in step).
 # Read by the Lab's protocol runner (tools/lab, rezonating_lab.recorder.protocol); the format is described in
 # walk-pass-v1.yaml. v2 runs several short for_each_person rounds in a row, so the people take turns
-# (P1, P2, P3, P1, ...) instead of walking all their passes in one block.
+# (P1, P2, P1, P2, ...) instead of walking all their passes in one block. Walkers: the two enrolled people (P1, P2);
+# strangers walk stranger-pass-v1.
 format: 1
 protocol: walk-pass-v2
-title: Walk passes for footstep-id, people taking turns
+title: Walk passes for footstep-id, enrolled walkers taking turns
 pack: footstep-id
 doc: walk-pass-v2.md
 labels: [silence, walk]

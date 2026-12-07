@@ -8,7 +8,8 @@ Stages, in order:
 2. ``dsp``: the pack's ``dsp`` list as biquads (:func:`rezonating_ml.dsp.filter_chain_from_pack`).
 3. ``trigger``: STA/LTA (:class:`rezonating_ml.trigger.StaLta`) for ``type: sta_lta``; other trigger types are
    ``not_available`` for now.
-4. ``features``: ``footstep_v1`` (:func:`rezonating_ml.features.footstep_v1`) on ``filtered[start:end]`` of every
+4. ``features``: the pack's feature set (:mod:`rezonating_ml.feature_sets`: ``footstep_v1`` D-021,
+   ``footstep_v2`` D-028) on ``filtered[start:end]`` of every
    reported window with ``n_invalid == 0``; windows with ``n_invalid > 0`` are skipped and counted
    (``n_windows_skipped_invalid``). Another feature set name is ``not_available`` (output ``None``), as is any
    feature set when the trigger stage is not available.
@@ -69,7 +70,7 @@ from typing import Any
 import numpy as np
 
 from .dsp import DECIM_FACTOR, Decimator2, dec_to_raw_index, filter_chain_from_pack
-from .features import N_FEATURES, N_FFT, footstep_v1
+from .feature_sets import FeatureSet, get_feature_set
 from .trigger import Event, StaLta, StaLtaParams
 
 __all__ = [
@@ -146,8 +147,8 @@ class PipelineOutput:
     ``None``); ``windows``: events whose window ``[start, end)`` became complete in this chunk, with ``n_invalid``
     set (in the :meth:`Pipeline.finish` output: the windows the end of the stream cut, with no samples).
     ``ratio``, ``events`` and ``windows`` are ``None`` when the trigger stage is not available.
-    ``features``: ``(k, N_FEATURES)`` float32, one row per ``feature_windows`` entry: the windows of ``windows``
-    with ``n_invalid == 0``, in the same order (columns: :data:`rezonating_ml.features.FEATURE_NAMES`).
+    ``features``: ``(k, n_features)`` float32 (the pack's feature set), one row per ``feature_windows`` entry: the windows of ``windows``
+    with ``n_invalid == 0``, in the same order (columns: :attr:`Pipeline.feature_set` ``.names``).
     ``model``: the model stage output for those rows. Each of these is ``None`` when its stage is not available
     (see ``stages``).
     """
@@ -230,24 +231,28 @@ class Pipeline:
 
     def _features_stage(self, name: Any) -> Stage:
         self._features_on = False
+        self.feature_set: FeatureSet | None = get_feature_set(name)
         if not name:
             return Stage("features", NOT_AVAILABLE, "pack names no features")
-        if name != "footstep_v1":
+        fset = self.feature_set
+        if fset is None:
             return Stage("features", NOT_AVAILABLE, f"feature set {name!r} is not implemented")
         if self._trigger is None:
             return Stage(
-                "features", NOT_AVAILABLE, "footstep_v1 needs event windows: the trigger stage is not available"
+                "features", NOT_AVAILABLE, f"{fset.name} needs event windows: the trigger stage is not available"
             )
         n_win = self._trigger.n_pre + self._trigger.n_post
-        if not 2 <= n_win <= N_FFT:
+        if not 2 <= n_win <= fset.max_window:
             return Stage(
-                "features", NOT_AVAILABLE, f"footstep_v1 takes 2..{N_FFT}-sample windows, the pack's is {n_win}"
+                "features",
+                NOT_AVAILABLE,
+                f"{fset.name} takes 2..{fset.max_window}-sample windows, the pack's is {n_win}",
             )
         self._features_on = True
         return Stage(
             "features",
             OK,
-            f"footstep_v1: {N_FEATURES} features on filtered[start:end] ({n_win} samples) of each window with "
+            f"{fset.name}: {fset.n_features} features on filtered[start:end] ({n_win} samples) of each window with "
             "n_invalid == 0; the others are skipped and counted",
         )
 
@@ -259,9 +264,11 @@ class Pipeline:
         missing = [a for a in ("predict", "predict_proba", "classes_") if not hasattr(model, a)]
         if missing:
             raise TypeError(f"model needs predict, predict_proba and classes_ (a fitted classifier); missing {missing}")
-        n_in = getattr(model, "n_features_in_", N_FEATURES)
-        if n_in != N_FEATURES:
-            raise ValueError(f"model takes {n_in} features, footstep_v1 gives {N_FEATURES}")
+        fset = self.feature_set
+        if fset is not None:
+            n_in = getattr(model, "n_features_in_", fset.n_features)
+            if n_in != fset.n_features:
+                raise ValueError(f"model takes {n_in} features, {fset.name} gives {fset.n_features}")
         if not features_ok:
             return Stage("model", NOT_AVAILABLE, "a model is loaded but the features stage is not available")
         self._model = model
@@ -357,12 +364,14 @@ class Pipeline:
         good = tuple(w for w in windows if w.n_invalid == 0)
         self.n_windows_skipped_invalid += len(windows) - len(good)
         self.n_windows_featured += len(good)
-        feats = np.zeros((len(good), N_FEATURES), dtype=np.float32)
+        fset = self.feature_set
+        assert fset is not None  # _features_on implies a known set
+        feats = np.zeros((len(good), fset.n_features), dtype=np.float32)
         for i, w in enumerate(good):
             a = w.start - self._hist_start
             if a < 0 or w.end - self._hist_start > self._hist.size:  # cannot happen: history covers open windows
                 raise AssertionError(f"filtered history [{self._hist_start}, ...) does not cover window {w}")
-            feats[i] = footstep_v1(self._hist[a : w.end - self._hist_start], self.fs_hz)
+            feats[i] = fset.fn(self._hist[a : w.end - self._hist_start], self.fs_hz)
         # Keep the filtered samples a pending or future window can still need (a future onset is >= n_out).
         keep_from = min([e.start for e in self._pending] + [self.n_out - self._trigger.n_pre])  # type: ignore[union-attr]
         if keep_from > self._hist_start:

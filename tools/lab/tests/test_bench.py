@@ -108,7 +108,10 @@ def test_bench_api_run_shows_every_stage_and_scores_triggers_against_truth(simro
     assert [(e["onset"], e["start"], e["end"]) for e in v["events"]] == [
         (e.onset, e.start, e.end) for e in direct.events
     ]
-    assert len(v["features"]) == len(direct.feature_windows) and len(v["features"][0]["values"]) == 13
+    assert (
+        len(v["features"]) == len(direct.feature_windows)
+        and len(v["features"][0]["values"]) == len(v["feature_names"]) == 41
+    )  # footstep_v2 (D-028)
     assert v["counts"]["windows"] == len(direct.windows)
     sc = v["score"]
     truth = B.read_truth(root / f"{name}.truth.jsonl")

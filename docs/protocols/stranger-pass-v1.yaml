@@ -1,0 +1,50 @@
+# Machine-readable stranger-pass-v1 (the human version is stranger-pass-v1.md; keep the two in step).
+# Read by the Lab's protocol runner; the format is described in walk-pass-v1.yaml. Everyone present takes turns
+# (strangers P3, P4, ... and the enrolled P1, P2), in short rounds.
+format: 1
+protocol: stranger-pass-v1
+title: Stranger walks for footstep-id (test only)
+pack: footstep-id
+doc: stranger-pass-v1.md
+labels: [silence, walk]
+steps:
+  - id: silence-start
+    kind: timed
+    label: silence
+    duration_s: 30
+    fills: {}
+    instructions: Nobody moves or walks. 30 s of silence at the start.
+  - for_each_person:
+      - id: r1-normal
+        kind: passes
+        label: walk
+        passes: 5
+        fills: {person: $person, pace: normal, shoes: true}
+        instructions: Round 1. Normal pace, shoes on. Walk the 4 m line once, stop past the end mark, wait 3 s; the next pass walks back.
+  - for_each_person:
+      - id: r2-slow
+        kind: passes
+        label: walk
+        passes: 3
+        fills: {person: $person, pace: slow, shoes: true}
+        instructions: Round 2. Slow, as if carrying a full cup. Shoes on.
+  - for_each_person:
+      - id: r3-fast
+        kind: passes
+        label: walk
+        passes: 3
+        fills: {person: $person, pace: fast, shoes: true}
+        instructions: Round 3. Fast, late for the bus, no running. Shoes on.
+  - for_each_person:
+      - id: r4-normal
+        kind: passes
+        label: walk
+        passes: 5
+        fills: {person: $person, pace: normal, shoes: true}
+        instructions: Round 4. Normal pace, shoes on.
+  - id: silence-end
+    kind: timed
+    label: silence
+    duration_s: 30
+    fills: {}
+    instructions: Nobody moves or walks. 30 s of silence at the end.

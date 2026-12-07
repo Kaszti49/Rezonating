@@ -33,7 +33,7 @@ from typing import Any
 
 import numpy as np
 from rezonating_ml import io
-from rezonating_ml.features import FEATURE_NAMES
+from rezonating_ml.feature_sets import get_feature_set
 from rezonating_ml.pipeline import (
     NOT_AVAILABLE,
     Pipeline,
@@ -381,7 +381,7 @@ def build_view(
         },
         "events": [_ev(e, pipe, src.first_index) for e in events][:MAX_LIST],
         "windows": [w.as_dict() for w in windows][:MAX_LIST],
-        "feature_names": list(FEATURE_NAMES),
+        "feature_names": list(pipe.feature_set.names) if pipe.feature_set else [],
         "features": None,
         "model": None,
         "model_info": model_info,
@@ -432,7 +432,8 @@ def training_set(pack: Mapping[str, Any], sources: Sequence[SourceData]) -> tupl
         xs.append(out.features[keep])
         ys += [labs[i] for i in keep]  # type: ignore[misc]
         per[src.name] = len(keep)
-    X = np.concatenate(xs) if xs else np.zeros((0, len(FEATURE_NAMES)), np.float32)
+    fset = get_feature_set(pack.get("features"))
+    X = np.concatenate(xs) if xs else np.zeros((0, fset.n_features if fset else 0), np.float32)
     return X, ys, per
 
 

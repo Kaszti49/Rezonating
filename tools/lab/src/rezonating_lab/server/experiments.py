@@ -41,7 +41,7 @@ import rezonating_ml
 from rezonating_ml import baseline as rzb
 from rezonating_ml import io as rzio
 from rezonating_ml import pipeline as rzp
-from rezonating_ml.features import FEATURE_NAMES
+from rezonating_ml.feature_sets import get_feature_set
 
 TARGETS = ("person", "pace", "shoes")
 SPLITS = tuple(rzb.SPLITS)  # ("session", "person")
@@ -188,13 +188,19 @@ def list_packs(packs_dir: Path) -> list[dict[str, Any]]:
 class SessionFeatures:
     """Pipeline output of one session that the dataset needs (cached per session and pack hash)."""
 
-    features: np.ndarray  # (k, N_FEATURES) float32, one row per feature window
+    features: np.ndarray  # (k, n_features) float32, one row per feature window (the pack's feature set)
     onset_in: np.ndarray  # (k,) int64, window onset in input-stream (sidecar) indices
     n_events: int
     n_windows_invalid: int  # windows skipped by the pipeline (lost samples inside)
     channel: int
     mask_covers_all_lost: bool
     mask_n_marked: int
+
+
+def _feature_names(pack: Mapping[str, Any]) -> list[str]:
+    """Names of the feature set the pack names (footstep_v2 for footstep-id since D-028); [] for an unknown set."""
+    fset = get_feature_set(pack.get("features"))
+    return list(fset.names) if fset else []
 
 
 def _head_channel(sidecar: Mapping[str, Any], pack: Mapping[str, Any]) -> int:
@@ -251,7 +257,7 @@ def session_features(
     pipe = rzp.build_pipeline(pack, input_fs_hz=fs_in)
     onset_in = np.asarray(pipe.to_input_index(onsets), dtype=np.int64).reshape(-1)
     feats = SessionFeatures(
-        features=np.asarray(out.features, dtype=np.float32).reshape(-1, len(FEATURE_NAMES)),
+        features=np.asarray(out.features, dtype=np.float32).reshape(-1, len(_feature_names(pack))),
         onset_in=onset_in,
         n_events=len(out.windows or ()),
         n_windows_invalid=sum(1 for w in out.windows or () if w.n_invalid),
@@ -326,7 +332,7 @@ def assign_labels(
 
 @dataclass
 class WindowSet:
-    X: np.ndarray  # (n, N_FEATURES) float32
+    X: np.ndarray  # (n, n_features) float32
     y: np.ndarray  # (n,) str
     session: np.ndarray  # (n,) str
     person: np.ndarray  # (n,) str ("-" = unknown)
@@ -387,7 +393,7 @@ def build_windows(
         )
     if progress:
         progress(len(sources), len(sources), "evaluating")
-    X = np.concatenate(rows) if rows else np.zeros((0, len(FEATURE_NAMES)), np.float32)
+    X = np.concatenate(rows) if rows else np.zeros((0, len(_feature_names(pack))), np.float32)
     return WindowSet(
         X=X.astype(np.float32),
         **{k: np.asarray(v, dtype=str) for k, v in cols.items()},
@@ -492,7 +498,7 @@ def run_experiment(
         "config": asdict(cfg),
         "pack": {"id": pack.get("id"), "version": pack.get("version"), "sha256": pack_hash},
         "rezonating_ml": rezonating_ml.__version__,
-        "features": list(FEATURE_NAMES),
+        "features": _feature_names(pack),
         "simulated": simulated,
         "sessions": ws.per_session,
         "dataset": {

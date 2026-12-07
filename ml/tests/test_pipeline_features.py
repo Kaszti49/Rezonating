@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from rezonating_ml.baseline import train_baseline_model
-from rezonating_ml.features import N_FEATURES, event_features
+from rezonating_ml.feature_sets import get_feature_set
 from rezonating_ml.pipeline import (
     NOT_AVAILABLE,
     ModelOutput,
@@ -23,6 +23,17 @@ from rezonating_ml.pipeline import (
 from rezonating_ml.vectors import synthetic_footstep_clip
 
 FOOTSTEP = Path(__file__).resolve().parents[2] / "packs" / "footstep-id" / "pack.json"
+# The feature set the pack names (footstep_v2 since D-028); the tests follow the pack.
+FSET = get_feature_set(json.loads(FOOTSTEP.read_text(encoding="utf-8"))["features"])
+assert FSET is not None
+N_FEATURES = FSET.n_features
+
+
+def event_features(x, events, fs_hz, fset=FSET):
+    """Reference: the set's function on every complete window of ``x`` (batch, no pipeline)."""
+    kept = [e for e in events if e.start >= 0 and e.end <= len(x)]
+    rows = [fset.fn(x[e.start : e.end], fs_hz) for e in kept]
+    return np.array(rows, dtype=np.float32).reshape(len(kept), fset.n_features), kept
 
 
 def _chunked(x, valid=None, sizes=(1, 7, 333, 1024), model=None):
@@ -54,7 +65,7 @@ def _lose_in(x, pipe, k):
 
 
 def _tiny_model(seed=0):
-    """A logreg on fixed synthetic footstep_v1-shaped rows: three classes, deterministic for the seed."""
+    """A logreg on fixed synthetic rows shaped like the pack's features: three classes, deterministic."""
     rng = np.random.default_rng(123)
     X = rng.normal(0.0, 1.0, (60, N_FEATURES)).astype(np.float32)
     y = np.array(["P1", "P2", "P3"] * 20)
@@ -63,7 +74,7 @@ def _tiny_model(seed=0):
     return train_baseline_model(X, y, seed=seed)
 
 
-def test_features_are_footstep_v1_on_the_complete_valid_windows():
+def test_features_are_the_packs_set_on_the_complete_valid_windows():
     x, _ = synthetic_footstep_clip()
     out = run_pipeline(FOOTSTEP, x)
     assert out.stage("features").status == "ok"
@@ -215,3 +226,13 @@ def test_covering_single_channel_mask_does_not_warn():
         m = zero_fill_mask(ch, min_run=1, expected_lost=40)
         zero_fill_mask(ch, expected_lost=0)
     assert m.covers_all_lost
+
+
+def test_a_pack_naming_footstep_v1_still_gets_footstep_v1():
+    pack = json.loads(FOOTSTEP.read_text(encoding="utf-8"))
+    x, _ = synthetic_footstep_clip()
+    out = run_pipeline({**pack, "features": "footstep_v1"}, x)
+    v1 = get_feature_set("footstep_v1")
+    ref, kept = event_features(out.filtered, out.events, 1000.0, fset=v1)
+    assert out.features.shape == (len(kept), 13)
+    assert out.features.tobytes() == ref.tobytes()

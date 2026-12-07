@@ -1,7 +1,7 @@
 {
   "schema": 0,
   "id": "footstep-id",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "name": "Footstep person ID",
   "engine": "classifier",
   "requires": {
@@ -11,7 +11,7 @@
   },
   "dsp": [{ "highpass_hz": 5 }, { "lowpass_hz": 400 }],
   "trigger": { "type": "sta_lta", "sta_ms": 50, "lta_ms": 2000, "ratio": 3.5, "pre_ms": 100, "post_ms": 400 },
-  "features": "footstep_v1",
+  "features": "footstep_v2",
   "model": "model.tflite",
   "labels": ["P1", "P2", "P3", "unknown"],
   "outputs": [
