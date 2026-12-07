@@ -1,38 +1,43 @@
 ---
 type: handoff
-updated: 2026-11-29
+updated: 2026-12-07
 ---
 # Handoff
 
 **Read this first every session.** It's the current state in under a page. Rewrite it at the end of each session; don't append.
 
-## Where we are (2026-11-29, desktop-db0e1qv, off day)
-- **OTIO Veszprém is Monday 2026-11-30.** The stage UI is ready: Connect says what Rezon is; Home is a light care-tech dashboard with a live headline ("Someone walked by on the left"), Steps heard, **Side accuracy in tests 90 %** (267 of 298 sided steps, 1 person, early result), Device health, live vibration and "Tested on a real floor" (EXP-005 walks plus the HARMAN 6 of 6). **Details** shows the checks and heat map; **Present** goes full screen (Esc leaves). Swap left/right is in the Lab menu. The Lab pages are unchanged.
-- Locate (from 2026-11-26): ch0 is the right geophone; timing first, else 1.5 times louder, else front/back/far. The 90 % is in-sample: limits set on the same six walks, one person, floor and day.
-- The Lab desktop shortcut now exists on desktop-db0e1qv too.
+## Where we are (2026-12-07, pc-10, work day)
+- **Footstep person ID has started.** Goal (Kaszti, D-029 proposed): the device knows **Kaszti and Viktor**, everyone else is `unknown`; ≥ 85 % per walk for both (known named right, strangers `unknown`), one walker at a time, trained on one day and tested on another. It also shows the **pace**, slow, normal or fast, from the time between steps (D-030 proposed). D-026, D-027, D-028 are accepted.
+- **No new hardware needed.** Research in [[Footstep person ID methods]]: all main papers use SM-24 geophones; the method is step → 5 Hz band spectrum → classifier → vote over the walk → reject when unsure.
+- **Features:** `footstep_v2` (D-028, forty 5 Hz bands 0–200 Hz) is in `rezonating_ml` with test vectors; `packs/footstep-id/pack.json` 0.0.2 uses it. The firmware twin isn't written (no `firmware/components/features` yet).
+- **EXP-006** (public FootprintID data): 5 Hz bands beat `footstep_v1` clearly; the absolute numbers are inflated by a session leak (quiet windows name the person 41–53 %). Our own number comes from our floor.
+- **Protocols:** `walk-pass-v2` for P1 and P2 (taking turns, 60 passes each per day, about 40 min) and `stranger-pass-v1` for strangers (16 passes each, everyone takes turns). Taped case position and a 4 m line 1.0 m in front of the case.
+- **Retro 2026-W50 done:** P-004 (session start warns about a stale Lab UI) and P-005 (say what failed before retrying) applied.
 
 ## Next up
 | Who | What |
 | --- | --- |
-| Kaszti | On the OTIO laptop: pull, then `rzlab build-ui` (or the launcher's setup) so the new UI is served. Set Swap so the sides match the case, and save the good state (Details → Case position → save as reference) on the stage floor |
-| Kaszti + Viktor | OTIO: mats left and right, case fixed, a walk past the device as the demo |
-| Kaszti | A labelled distance series on another day: 1–4 m, left and right, 60 s each, plus front and back walks |
-| Viktor | Firmware README pin map vs the hackathon guide. Review `firmware/rig-s3` |
-| Claude | **Run the retro first** (due). Ask how the stage UI went at OTIO. Score the distance series with the limits unchanged. Ask about the `_01`–`_04` sidecar positions and the duplicate EXP-005 id. Lab pages redesign after OTIO |
+| Kaszti or Viktor | Accept D-029 and D-030 in Obsidian (or say what to change) |
+| Kaszti | Plug the rig into pc-10; with Claude: flash `firmware/rig-s3`, `rzlab build-ui`, pilot recording (`walk-pass-v2`, Kaszti alone, about 20 min). Consent forms for strangers |
+| Kaszti + Viktor | Office day 1 and day 2 with `walk-pass-v2`, a few days apart; strangers with `stranger-pass-v1` the same days (at least 3) |
+| Viktor | Firmware README pin map vs the hackathon guide; review `firmware/rig-s3`; later the firmware twin of `footstep_v2` |
+| Claude | After D-029/D-030: pack labels P1, P2, unknown; pace from cadence; walk vote and reject threshold in `ml/`; score the pilot. Old items: distance series scoring, `_01`–`_04` sidecar positions |
 
 ## Open questions
-- `50 Experiments/EXP-005 Hand taps left and right at home.md` (2026-11-24, only on desktop-db0e1qv, **not committed**) has the same id as [[EXP-005 Timing first on one-side walks]], so `vault_schema --all` fails here. Renaming it to EXP-006 would make it the newest scored experiment, and the Home card would show its 113 of 113 taps instead of the walks. Decide: renumber it and make the card pick walk tests, or keep it out.
-- Lab pages redesign after OTIO: Review warning overflow, Hungarian date placeholders, red Datasets chips without a data root, button styles, cramped Bench toolbar, status strip overflow (F-261129-ac2d).
+- The pilot and office dates (proposed: pilot Tue 2026-12-08, day 1 Mon 2026-12-14, day 2 about a week later).
+- Who are the strangers, and are they available on the office days?
+- Should FootprintID be converted to WAV + sidecar (needs invented node fields) or stay read directly?
 
 ## Open flags
-- New: F-261129-3435 (correction: say at once what failed instead of retrying quietly), F-261129-ac2d (Lab redesign parked).
-- From 2026-11-26: F-261126-77de (med, soak start-up host losses), F-261126-8a18, F-261126-c36e (re-save the good state), F-261126-26b1.
-- Older: Lab 4c, sim people, Lab 7, F-261101-b2c0, F-261102-f78b, F-261103-e4ed, F-261123-dab8. `ledger.py retro-due` says due.
+- New: F-261207-4b34, F-261207-1c8a (verify PASS notes), F-261207-46e0 (Kaszti's goal change, logged as a note).
+- From 2026-11-26: F-261126-77de (med, soak start-up host losses), F-261126-8a18 (soak measures the venv stub), F-261126-c36e (re-save the good state).
+- Older: Lab 4c, sim people, Lab 7, F-261101-b2c0, F-261102-f78b, F-261103-e4ed, F-261123-dab8, F-261129-ac2d.
 
 ## Watch out
-- After any pull: `rzlab build-ui`, or the app shows an old UI. The static build is not in git.
-- The stage look is scoped: `.care` on the Home page only. Canvases read colours from their own element, so the Lab theme toggle doesn't change Home.
-- The simulator remembers "left and right swapped": check it before a demo.
-- The Locate detector needs about 1.7 s of signal after a connect before it reports steps.
-- `!` commands run in Git Bash: forward slashes. `python` on PATH may be Espressif's; the Lab runs from `.venv`.
+- **Board cables:** the rig flashes over the **UART/COM** USB-C port (CH343) and streams to the Lab over the **native USB** port (`303A:1001`). Check the board's power paths before advising two host cables at once (F-261123-dab8).
+- Build and flash from PowerShell with `eim run "idf.py ..."`; idf.py refuses Git Bash. `!` commands run in Git Bash.
+- After any pull: `rzlab build-ui`; session start now says when the build is stale (P-004). pc-10's build is older than the 2026-11-29 web commit.
+- Never write which pseudonym is Kaszti or Viktor in the repo; the name list stays in `data/private/`.
+- Known Lab test failures on pc-10: two symlink tests, `test_soak_end_to_end_smoke`.
+- FootprintID data lives on the data root under `public/footprintid/` (pc-10 only).
 - Accepted decisions are hook-locked: propose a new one with `supersedes`.

@@ -1,9 +1,11 @@
 ---
 type: decision
 id: D-026
-status: proposed
+status: accepted
 date: 2026-11-23
-decided_by: []
+decided_by:
+  - kaszti
+  - viktor
 tier: 1
 supersedes: "[[D-023 Year 1 order fall first]]"
 ---

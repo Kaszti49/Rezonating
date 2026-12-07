@@ -226,3 +226,17 @@ Append-only. Newest at the bottom. One entry per Claude session.
 - **Decided with the team:** Kaszti: stage polish only (Connect, Home, Locate, Present) before OTIO, care-tech look, laptop screen, English; the Lab pages redesign waits until after OTIO.
 - **Left open:** the Lab pages redesign (Review warning overflow, Hungarian date placeholders, red Datasets chips without a data root, button styles, cramped Bench toolbar, status strip overflow); two notes carry the id EXP-005; the retro is due.
 - **Next session should:** run the retro, then ask how the stage UI went at OTIO.
+
+## 2026-12-07 (pc-10, work day)
+- **Did:**
+  - Pulled 3 commits; kept my unpushed ledger line.
+  - Research on person ID from footsteps: [[Footstep person ID methods]] plus one note per source (FootprintID, Stanford open-world and continual, ReVibe, GaitVibe, ShoeVibe, IIT Delhi, Sci Data 2025, SICE 2018, NAIST, University of Tokyo counting), 6 PDFs in `90 Meta/Attachments`. Start needs no new hardware: the papers use SM-24 too. The only University of Tokyo work found counts pedestrians.
+  - FootprintID loader `rezonating_ml.footprintid` (1000 Hz checked from step cadence; `read_data.m` is wrong) and [[EXP-006 FootprintID baseline]]: Stanford-style 5 Hz bands beat `footstep_v1` (per step 71–73 % against 49–54 %, 10 people, SVM); the absolute numbers are inflated: quiet windows name the person 41–53 % (session leak).
+  - `footstep_v2` (D-028): `features_v2.py`, vectors, `feature_sets` registry; pipeline, Lab Bench and Experiments follow the pack's set; pack 0.0.2.
+  - Protocols: `walk-pass-v2` (enrolled walkers take turns in 8 rounds, all paces, silence at start and end, train on one day and test on another) and `stranger-pass-v1` (strangers, test only).
+  - Retro 2026-W50: P-004 (session start warns about a stale Lab UI) and P-005 (say what failed before retrying) applied.
+- **Playbooks:** research, ml-training, vault-conventions, verify PASS twice (F-261207-4b34, F-261207-1c8a), retro, wrap-up. L0 gate pass. Lab suite: 676 passed, 3 known pc-10 failures (2 symlink, soak smoke).
+- **Decided with the team:** Kaszti: footstep-id is scored per walk (per-step reported too); D-026, D-027, D-028 accepted; the device knows only Kaszti and Viktor, everyone else is `unknown`, ≥ 85 % per walk for both, one walker at a time (D-029 proposed); the pace (slow, normal, fast) is shown as an output (D-030 proposed); recordings in the office first; commit both leftover files; P-004 and P-005 approved.
+- **Left open:** D-029 and D-030 need accepting in Obsidian, then the pack labels (P1, P2, unknown), the pace code and the reject threshold. Firmware twin of `footstep_v2`. FootprintID WAV + sidecar conversion. The pc-10 Lab UI build is stale (P-004 says so). Soak flags F-261126-77de and -8a18.
+- **Next session should:** flash `firmware/rig-s3` on pc-10, `rzlab build-ui`, then the pilot recording (Kaszti alone, `walk-pass-v2`, gain check on the 1 m line) and score whether steps show on both channels with `footstep_v2`.
+

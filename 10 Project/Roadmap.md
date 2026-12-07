@@ -25,6 +25,8 @@ We work on **Monday and Tuesday** only, so every date falls on one of those days
 
 **2026-12-07: the 85 % counts per walk.** Kaszti chose that footstep-id is scored with one answer per pass past the device, from all its steps; the per-step accuracy is reported too. Research: [[Footstep person ID methods]].
 
+**2026-12-07: two known walkers, everyone else unknown, and the pace** ([[D-029 Footstep-id knows Kaszti and Viktor, others are unknown]] and [[D-030 Footstep-id tells the walking pace]], both proposed). Kaszti: the device has to recognise him and Viktor and call everyone else `unknown`, ≥ 85 % per walk for both, one walker at a time; and show the pace (slow, normal, fast) with the name. The first goal is no longer "1 of 3 people". The footstep-id gate date is unchanged.
+
 ```mermaid
 gantt
     title Year 1
