@@ -1,0 +1,10 @@
+mujoco>=3.2
+numpy
+pyyaml
+pytest
+pillow
+# demo video (sim/render_video.py):
+imageio
+imageio-ffmpeg
+# real hardware over USB only:
+# pyserial

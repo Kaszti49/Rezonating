@@ -1,0 +1,10 @@
+# Expansion test: one more cabinet row on top (about 1.65 m of cabinets).
+# Rows are numbered from the bottom, so the new row becomes R4 and nothing is renamed.
+extends: shelf_current.yaml
+
+shelf:
+  layout:
+    - "AAAAABBBBB"   # R4 (new)
+    - "BAAAAABAAA"
+    - "BAAABBBBBA"
+    - "BAAABBBBBA"

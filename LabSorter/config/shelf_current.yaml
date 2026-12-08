@@ -1,0 +1,139 @@
+# LabSorter - description of the current shelf and of the robot.
+# All lengths are millimetres, masses grams, speeds mm/s, accelerations mm/s^2.
+#
+# Values marked EST were estimated from References/Shelf.jpg and must be replaced
+# with real measurements (see MEASURE.md). Everything else in the project (MuJoCo
+# model, FreeCAD model, location list, fetch logic) is generated from this file.
+
+shelf:
+  mount_height: 450          # EST floor -> underside of the lowest cabinet row
+  # Rows are written TOP FIRST, exactly as you see the wall. One letter per cabinet,
+  # letters refer to cabinet_types below, "." = empty position.
+  # IDs count rows from the BOTTOM (R1 = bottom) and columns from the LEFT (C01),
+  # so adding cabinets to the right or on top never renames existing locations.
+  layout:
+    - "BAAAAABAAA"   # R3 (top)
+    - "BAAABBBBBA"   # R2
+    - "BAAABBBBBA"   # R1 (bottom)
+
+cabinet:                     # one stackable drawer cabinet
+  width: 300                 # EST 10 cabinets = 3000 mm (measured wall width)
+  height: 413                # EST 3 rows = 1240 mm (measured wall height)
+  depth: 135                 # measured
+  wall: 4                    # EST outer wall thickness
+  plate: 2                   # EST thickness of the shelf a drawer stands on
+  divider: 2                 # EST thickness of vertical dividers between columns
+  side_gap: 1.5              # EST free gap left/right of a drawer
+  top_gap: 4                 # EST free gap above a drawer
+  bottom_height: 66          # EST height of the wide bottom drawer compartment
+
+slot_kinds:                  # mass = empty drawer + typical contents (EST)
+  small: {depth: 125, protrude: 0,  mass: 150, stop: true,  color: [0.80, 0.86, 0.94, 0.55]}
+  bin:   {depth: 125, protrude: 20, mass: 350, stop: false, color: [0.10, 0.40, 0.85, 1.00]}
+  wide:  {depth: 125, protrude: 0,  mass: 600, stop: true,  color: [0.80, 0.86, 0.94, 0.55]}
+
+# White drawers stop when pulled out and need a small lift to come out (blue bins don't).
+# Modelled as a ridge on the slot floor at the front and a tab under the back of the
+# drawer. Shape is a GUESS until we have a side photo of a half-pulled drawer.
+stop:
+  ridge_height: 1.0
+  ridge_depth: 2
+  ridge_width: 12
+  tab_height: 1.0
+  tab_depth: 3
+  tab_width: 12
+  lift: 3.5                  # the robot lifts the tray this much to get the tab over the ridge
+
+# Hand-over rack next to the workbench. The robot pushes the fetched drawer into a free
+# slot here and goes back to work; "done" on the PC sends it home again.
+port:
+  side: right                # which end of the shelf the workbench is at (EST)
+  gap: 150                   # from the end of the shelf
+  width: 320
+  floor_height: 1000         # top of the lowest port shelf above the floor
+  slots: 3
+  pitch: 110
+  board: 6
+
+cabinet_types:
+  A:
+    description: 4 columns x 8 small drawers, wide drawer at the bottom
+    bottom: wide
+    columns:                 # left to right, widths must add up to width - 2*wall
+      - {width: 73, kind: small, count: 8}
+      - {width: 73, kind: small, count: 8}
+      - {width: 73, kind: small, count: 8}
+      - {width: 73, kind: small, count: 8}
+  B:
+    description: blue bins | small drawers | blue bins, wide drawer at the bottom
+    bottom: wide
+    columns:
+      - {width: 110, kind: bin,   count: 4}
+      - {width: 72,  kind: small, count: 8}
+      - {width: 110, kind: bin,   count: 4}
+
+# Standard 3D-printed clip-on handle that goes on every drawer/bin front.
+# The robot's pin rises into the gap between the bar and the drawer front.
+handle:
+  width: 40                  # 30 mm only tolerated +-5 mm sideways error in sim, 40 mm about +-10
+  height: 8
+  standoff: 12               # gap between drawer front and the bar
+  thickness: 4               # bar thickness
+  center_above_floor: 15     # bar centre height above the drawer's floor
+
+robot:
+  rail_offset: 350           # gantry column centre, measured in front of the cabinet faces
+  x_overtravel: 200          # rails continue this far past both ends of the shelf
+  travel_margin: 20          # clearance to the most protruding handle while travelling
+  tray:                      # flat tray the drawer is pulled onto
+    width: 60
+    length: 145
+    thickness: 3
+    slot_width: 7            # centre slot the hook pin rises through
+    face_gap: 1              # tray front edge stops this far before the drawer front
+    ramp_length: 10          # lead-in ramp at the tray front edge: the drawer rides up it
+    ramp_drop: 2             #   if the tray ends up a bit higher than the slot floor
+    drop_on_pick: 0.5        # tray top this far BELOW the slot floor when pulling
+    lift_on_return: 2        # ... and this far ABOVE it when pushing back (drawer steps down)
+  hook:                      # carriage under the tray carrying a rising pin
+    stroke: 200
+    carriage_width: 20
+    carriage_length: 20
+    carriage_height: 10
+    pin_size: 5
+    pin_length: 13
+    pin_travel: 23
+    max_force: 30            # N, what the hook drive can pull/push
+  park_distance: 600         # after delivering, wait this far from the port (out of people's way)
+  axes:                      # v = max speed, a = max acceleration
+    x: {v: 400, a: 800}      # along the wall
+    z: {v: 300, a: 800}      # vertical
+    y: {v: 100, a: 500}      # tray approach towards the shelf
+    h: {v: 150, a: 600}      # hook slide along the tray
+    p: {v: 100, a: 1000}     # hook pin up/down
+  profiles:                  # [speed scale, acceleration scale] for different kinds of moves
+    travel: [1.0, 1.0]
+    carry: [1.0, 0.5]        # drawer only held by friction + pin: gentle starts and stops
+    fine: [0.5, 0.5]
+  seat_tolerance: 3          # drawer counts as put back if within this of home
+
+# Distance sensors (VL53L1X-type ToF, ~4 m range) on the robot. Real machine: they drive
+# FluidNC's feed-hold input directly, so the robot stops even if the PC software hangs.
+safety:
+  column_sensor_heights: [450, 950, 1450]   # on the column, looking both ways along the wall
+  tray_sensors: true                        # on the tray: catches drawers left pulled out
+  stop_distance: 300         # stop when something is this close in the direction of travel
+  resume_delay: 1.5          # s the path must stay clear before moving again
+  timeout: 60                # s blocked -> give up the job and report it
+
+sim:                         # simulation-only parameters
+  timestep: 0.001
+  masses: {gantry: 4000, carriage: 1500, approach: 600, hook: 100, pin: 30}
+  gains:                     # position servo stiffness (N/m) and damping (N s/m)
+    x: {kp: 30000, kv: 1000, force: 400}
+    z: {kp: 30000, kv: 800,  force: 400}
+    y: {kp: 8000,  kv: 200,  force: 150}
+    h: {kp: 5000,  kv: 60}
+    p: {kp: 600,   kv: 6,    force: 10}
+  friction: {drawer: 0.25, tray: 0.6}
+  track_tolerance: 2         # mm, larger following error = stalled axis

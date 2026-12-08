@@ -1,0 +1,9 @@
+# Expansion test: 4 more cabinet columns on the right (4.2 m wide).
+# Existing location IDs stay the same; the X rail just gets longer.
+extends: shelf_current.yaml
+
+shelf:
+  layout:
+    - "BAAAAABAAAABAA"
+    - "BAAABBBBBAAABB"
+    - "BAAABBBBBAAABB"
