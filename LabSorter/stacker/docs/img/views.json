@@ -1,0 +1,635 @@
+{
+ "A_felulnezet": {
+  "w": 2000,
+  "h": 1000,
+  "labels": [
+   {
+    "text": "Oszlop (X tengely)",
+    "at": [
+     649.7,
+     500.0
+    ]
+   },
+   {
+    "text": "Fej a forg\u00f3koszor\u00fan (\u03b8)",
+    "at": [
+     819.6,
+     500.0
+    ]
+   },
+   {
+    "text": "Ujj (Y, 2. fokozat)",
+    "at": [
+     819.6,
+     432.4
+    ]
+   },
+   {
+    "text": "Megfogott fi\u00f3k",
+    "at": [
+     819.6,
+     245.0
+    ]
+   },
+   {
+    "text": "Ablak (kiad\u00f3ny\u00edl\u00e1s)",
+    "at": [
+     1874.9,
+     500.0
+    ]
+   },
+   {
+    "text": "X hajt\u00f3tengely \u00d820",
+    "at": [
+     129.4,
+     607.5
+    ]
+   },
+   {
+    "text": "Elektronika polc",
+    "at": [
+     1097.2,
+     231.4
+    ]
+   },
+   {
+    "text": "Bal fal (\u2212Y) fi\u00f3kjai",
+    "at": [
+     456.9,
+     665.7
+    ]
+   },
+   {
+    "text": "Jobb fal (+Y) fi\u00f3kjai",
+    "at": [
+     1424.0,
+     334.3
+    ]
+   }
+  ],
+  "dims": [
+   {
+    "a": [
+     53.9,
+     920.9
+    ],
+    "b": [
+     1844.9,
+     920.9
+    ],
+    "text": "2000"
+   },
+   {
+    "a": [
+     1871.8,
+     903.0
+    ],
+    "b": [
+     1871.8,
+     97.0
+    ],
+    "text": "900"
+   }
+  ],
+  "frame": 142
+ },
+ "B_oldalnezet": {
+  "w": 2000,
+  "h": 2000,
+  "labels": [
+   {
+    "text": "Oszlop 40160 (X-en mozog)",
+    "at": [
+     1498.1,
+     977.6
+    ]
+   },
+   {
+    "text": "Ellens\u00faly 3,5 kg",
+    "at": [
+     1469.9,
+     911.5
+    ]
+   },
+   {
+    "text": "K\u00f6t\u00e9lcsiga \u00d871",
+    "at": [
+     1498.1,
+     244.2
+    ]
+   },
+   {
+    "text": "Z motor f\u00e9kkel",
+    "at": [
+     1587.6,
+     1715.5
+    ]
+   },
+   {
+    "text": "Kocsi + fej (Z)",
+    "at": [
+     1667.9,
+     1068.1
+    ]
+   },
+   {
+    "text": "X motor",
+    "at": [
+     129.4,
+     1651.3
+    ]
+   },
+   {
+    "text": "X hajt\u00f3tengely",
+    "at": [
+     129.4,
+     977.6
+    ]
+   },
+   {
+    "text": "Fels\u0151 X sz\u00edj",
+    "at": [
+     942.4,
+     189.1
+    ]
+   },
+   {
+    "text": "Als\u00f3 X sz\u00edj",
+    "at": [
+     942.4,
+     1765.2
+    ]
+   },
+   {
+    "text": "Ablak red\u0151ny",
+    "at": [
+     1803.3,
+     874.6
+    ]
+   },
+   {
+    "text": "Als\u00f3 X s\u00edn HGR15",
+    "at": [
+     949.4,
+     1772.3
+    ]
+   },
+   {
+    "text": "Fels\u0151 X s\u00edn HGR15",
+    "at": [
+     949.4,
+     182.9
+    ]
+   },
+   {
+    "text": "Z energial\u00e1nc",
+    "at": [
+     1498.1,
+     750.1
+    ]
+   },
+   {
+    "text": "X energial\u00e1nc",
+    "at": [
+     1189.7,
+     1779.1
+    ]
+   }
+  ],
+  "dims": [
+   {
+    "a": [
+     53.9,
+     1949.2
+    ],
+    "b": [
+     1844.9,
+     1949.2
+    ],
+    "text": "2000"
+   },
+   {
+    "a": [
+     0.2,
+     1895.5
+    ],
+    "b": [
+     0.2,
+     104.5
+    ],
+    "text": "2000"
+   }
+  ],
+  "frame": 559
+ },
+ "C_vegnezet": {
+  "w": 1400,
+  "h": 2000,
+  "labels": [
+   {
+    "text": "Fej",
+    "at": [
+     700.0,
+     732.1
+    ]
+   },
+   {
+    "text": "Ujj a fi\u00f3k alatt",
+    "at": [
+     771.2,
+     694.3
+    ]
+   },
+   {
+    "text": "Megfogott fi\u00f3k",
+    "at": [
+     968.6,
+     654.7
+    ]
+   },
+   {
+    "text": "Alu polcl\u00e9c",
+    "at": [
+     984.9,
+     1023.6
+    ]
+   },
+   {
+    "text": "Oszlop",
+    "at": [
+     700.0,
+     976.4
+    ]
+   },
+   {
+    "text": "Bal fal tart\u00f3",
+    "at": [
+     412.7,
+     976.4
+    ]
+   },
+   {
+    "text": "Elektronika",
+    "at": [
+     983.0,
+     255.2
+    ]
+   },
+   {
+    "text": "Szintez\u0151 l\u00e1b",
+    "at": [
+     297.2,
+     1919.8
+    ]
+   }
+  ],
+  "dims": [
+   {
+    "a": [
+     275.5,
+     1990.6
+    ],
+    "b": [
+     1124.5,
+     1990.6
+    ],
+    "text": "900"
+   }
+  ],
+  "frame": 142
+ },
+ "D_gep_izometria": {
+  "w": 1600,
+  "h": 2000,
+  "labels": [
+   {
+    "text": "Oszlop (X)",
+    "at": [
+     643.0,
+     924.5
+    ]
+   },
+   {
+    "text": "Kocsi (Z)",
+    "at": [
+     758.8,
+     815.1
+    ]
+   },
+   {
+    "text": "Forg\u00f3koszor\u00fa (\u03b8)",
+    "at": [
+     773.6,
+     801.5
+    ]
+   },
+   {
+    "text": "Fi\u00f3k a fejen",
+    "at": [
+     770.8,
+     729.1
+    ]
+   },
+   {
+    "text": "Ellens\u00faly",
+    "at": [
+     621.3,
+     1116.9
+    ]
+   },
+   {
+    "text": "X motor",
+    "at": [
+     96.4,
+     1417.8
+    ]
+   },
+   {
+    "text": "K\u00f6z\u00f6s X tengely",
+    "at": [
+     152.9,
+     821.2
+    ]
+   },
+   {
+    "text": "Z f\u00e9kes motor",
+    "at": [
+     711.8,
+     1559.1
+    ]
+   },
+   {
+    "text": "Fels\u0151 X fesz\u00edt\u0151g\u00f6rg\u0151",
+    "at": [
+     1403.9,
+     578.5
+    ]
+   },
+   {
+    "text": "Als\u00f3 X fesz\u00edt\u0151g\u00f6rg\u0151",
+    "at": [
+     1403.9,
+     1885.7
+    ]
+   },
+   {
+    "text": "K\u00f6t\u00e9lcsig\u00e1k",
+    "at": [
+     598.8,
+     345.8
+    ]
+   }
+  ],
+  "dims": [],
+  "frame": 400
+ },
+ "E_fej_fiokkal": {
+  "w": 1800,
+  "h": 1400,
+  "labels": [
+   {
+    "text": "Fi\u00f3k (F3, \u00e1tl\u00e1tsz\u00f3)",
+    "at": [
+     1043.7,
+     663.5
+    ]
+   },
+   {
+    "text": "Hajl\u00edtott terel\u0151 \u00e9lek",
+    "at": [
+     1053.6,
+     815.6
+    ]
+   },
+   {
+    "text": "Forg\u00f3koszor\u00fa 105 fog",
+    "at": [
+     1053.5,
+     959.1
+    ]
+   },
+   {
+    "text": "\u03b8 kisker\u00e9k 14 fog",
+    "at": [
+     690.3,
+     1084.7
+    ]
+   },
+   {
+    "text": "\u03b8 motor NEMA17",
+    "at": [
+     702.1,
+     1229.4
+    ]
+   },
+   {
+    "text": "Kocsi oldallemez",
+    "at": [
+     288.5,
+     761.7
+    ]
+   },
+   {
+    "text": "Z kocsi HGH15CA",
+    "at": [
+     288.3,
+     952.3
+    ]
+   }
+  ],
+  "dims": [],
+  "frame": 400
+ },
+ "F_fej_fiok_nelkul": {
+  "w": 1800,
+  "h": 1400,
+  "labels": [
+   {
+    "text": "Ujj (Y 2. fokozat)",
+    "at": [
+     1057.9,
+     776.8
+    ]
+   },
+   {
+    "text": "Y 1. fokozat",
+    "at": [
+     1088.7,
+     848.1
+    ]
+   },
+   {
+    "text": "Fogasl\u00e9c m1",
+    "at": [
+     1164.6,
+     893.9
+    ]
+   },
+   {
+    "text": "Y kisker\u00e9k 15 fog",
+    "at": [
+     1127.6,
+     894.9
+    ]
+   },
+   {
+    "text": "Y lapos motor",
+    "at": [
+     1137.9,
+     925.6
+    ]
+   },
+   {
+    "text": "GT2 dupl\u00e1z\u00f3 sz\u00edj",
+    "at": [
+     973.3,
+     809.1
+    ]
+   },
+   {
+    "text": "Csap motorok N20",
+    "at": [
+     1154.1,
+     749.5
+    ]
+   },
+   {
+    "text": "Billen\u0151 csapok",
+    "at": [
+     1081.0,
+     777.5
+    ]
+   },
+   {
+    "text": "MGN12 s\u00ednek",
+    "at": [
+     1055.7,
+     819.0
+    ]
+   },
+   {
+    "text": "Fej alaplap",
+    "at": [
+     1053.6,
+     904.1
+    ]
+   }
+  ],
+  "dims": [],
+  "frame": 400
+ },
+ "G_x_hajtas": {
+  "w": 1800,
+  "h": 1400,
+  "labels": [
+   {
+    "text": "X motor 3 Nm, z\u00e1rt hurk\u00fa",
+    "at": [
+     221.7,
+     903.0
+    ]
+   },
+   {
+    "text": "Motorsz\u00edj HTD5M",
+    "at": [
+     176.9,
+     951.0
+    ]
+   },
+   {
+    "text": "Hajtott t\u00e1rcsa 20 fog",
+    "at": [
+     137.1,
+     931.2
+    ]
+   },
+   {
+    "text": "Csap\u00e1gyh\u00e1z UCP204",
+    "at": [
+     139.0,
+     1012.4
+    ]
+   },
+   {
+    "text": "S5M t\u00e1rcsa 20 fog",
+    "at": [
+     137.1,
+     980.4
+    ]
+   },
+   {
+    "text": "Als\u00f3 X sz\u00edj S5M 15",
+    "at": [
+     919.3,
+     648.3
+    ]
+   },
+   {
+    "text": "Oszlop talplemez",
+    "at": [
+     821.4,
+     590.1
+    ]
+   },
+   {
+    "text": "Sz\u00edjr\u00f6gz\u00edt\u0151",
+    "at": [
+     961.0,
+     646.1
+    ]
+   },
+   {
+    "text": "HGR15 s\u00edn",
+    "at": [
+     839.3,
+     601.6
+    ]
+   }
+  ],
+  "dims": [],
+  "frame": 1
+ },
+ "H_ellensuly": {
+  "w": 1400,
+  "h": 1800,
+  "labels": [
+   {
+    "text": "K\u00f6t\u00e9lcsiga \u00d871",
+    "at": [
+     583.4,
+     183.2
+    ]
+   },
+   {
+    "text": "\u00d83 ac\u00e9lsodrony",
+    "at": [
+     537.7,
+     930.8
+    ]
+   },
+   {
+    "text": "Oszlop fed\u0151lemez",
+    "at": [
+     700.0,
+     147.0
+    ]
+   },
+   {
+    "text": "Z fesz\u00edt\u0151g\u00f6rg\u0151",
+    "at": [
+     699.0,
+     206.3
+    ]
+   },
+   {
+    "text": "Fels\u0151 X kocsi",
+    "at": [
+     653.3,
+     138.4
+    ]
+   }
+  ],
+  "dims": [],
+  "frame": 400
+ }
+}

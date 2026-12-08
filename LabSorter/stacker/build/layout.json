@@ -1,0 +1,178 @@
+{
+ "BOX": {
+  "l": 2000,
+  "w": 900,
+  "h": 2000
+ },
+ "PROFILE": 40,
+ "SLOT": {
+  "open": 8.0,
+  "depth": 12.0,
+  "core": 6.8,
+  "lip": 2.5,
+  "undercut": 15.0
+ },
+ "HGR15": {
+  "w": 15,
+  "h": 15
+ },
+ "HGH15": {
+  "w": 34,
+  "h": 28,
+  "l": 61.4,
+  "h1": 4.3
+ },
+ "MGN12": {
+  "rail_w": 12,
+  "rail_h": 8,
+  "w": 27,
+  "h": 13,
+  "l": 45.4
+ },
+ "NEMA23": {
+  "sq": 57,
+  "l_x": 135,
+  "l_z": 137.5,
+  "shaft_d": 8,
+  "shaft_l": 21
+ },
+ "NEMA17": {
+  "sq": 42,
+  "l": 60
+ },
+ "RING": {
+  "od": 214,
+  "id": 100,
+  "h": 30,
+  "module": 2,
+  "teeth": 105
+ },
+ "DRAWER": {
+  "d": 200,
+  "w": 128,
+  "h": 72,
+  "lip": 14
+ },
+ "FOOT_H": 50,
+ "PANEL_T": 3,
+ "post_out_x": 997.0,
+ "post_out_y": 447.0,
+ "frame_bot": 50,
+ "frame_top": 2000,
+ "xrail_bot_z": 90,
+ "xrail_top_bot": 1920,
+ "col_bot": 168,
+ "col_top": 1882,
+ "COLUMN": {
+  "x_size": 40,
+  "y_size": 160,
+  "len": 1714
+ },
+ "col_plate_t": 10,
+ "head_plate": {
+  "l": 230,
+  "w": 140
+ },
+ "sweep_r": 139.6291201783626,
+ "head_off_x": 189.6291201783626,
+ "belt_gap": 12,
+ "bridge_t": 8,
+ "cw": {
+  "t": 15,
+  "w": 190,
+  "mass_kg": 3.5,
+  "rope_y": 88,
+  "pulley_d": 65,
+  "len": 156.4420605654263
+ },
+ "x_c_min": -877.0,
+ "x_c_max": 612.7417596432747,
+ "x_h_min": -687.3708798216373,
+ "x_h_max": 802.3708798216373,
+ "carriage_h": 200,
+ "head_stack": 90,
+ "z_carr_min": 248,
+ "z_carr_max": 1602,
+ "head_top_min": 338,
+ "head_top_max": 1692,
+ "stop_back": 15,
+ "drawer_back_y": 392.0,
+ "drawer_front_y": 192.0,
+ "lip_front_y": 178.0,
+ "pitch_x": 135,
+ "pitch_z": 90,
+ "shelf_t": 1.5,
+ "bin_x": [
+  -685.0,
+  -550.0,
+  -415.0,
+  -280.0,
+  -145.0,
+  -10.0,
+  125.0,
+  260.0,
+  395.0,
+  530.0,
+  665.0,
+  800.0
+ ],
+ "shelf_z": [
+  340,
+  430,
+  520,
+  610,
+  700,
+  790,
+  880,
+  970,
+  1060,
+  1150,
+  1240,
+  1330,
+  1420,
+  1510,
+  1600,
+  1690
+ ],
+ "n_cols": 12,
+ "n_rows": 16,
+ "hatch": {
+  "sill_z": 970,
+  "w": 158,
+  "h": 102,
+  "x": 1000.0
+ },
+ "hatch_row": 7,
+ "hatch_push": 203.62912017836265,
+ "port_out": 0,
+ "wall_pull": 186.0,
+ "CLIP": {
+  "t": 4,
+  "gap": 10,
+  "h": 16,
+  "w": 60
+ },
+ "xdrive": {
+  "post_x": -977.0,
+  "post_y": -120,
+  "adapter_t": 8,
+  "ucp_h": 33.3,
+  "belt_y": -120,
+  "pd": 31.83,
+  "shaft_x": -915.7
+ },
+ "strip_front_y": 202.0,
+ "strip_flange": 10,
+ "post_span": 405,
+ "pin_to_end": 6,
+ "pin_in_gap": 6.0,
+ "z_foot_zone": 80,
+ "z_motor_zone": 80,
+ "y_stage": 174.6,
+ "pin_reach": 289.6,
+ "pin_overlap": 59.599999999999994,
+ "theta_range": [
+  -90,
+  90
+ ]
+}

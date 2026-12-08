@@ -1,0 +1,6 @@
+assets/*
+!assets/SOURCES.md
+*.blend1
+renders/tmp/
+# 1165 video frames (1.5 GB); the mp4 next to them is the kept result
+renders/final/frames/
