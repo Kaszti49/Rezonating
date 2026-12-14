@@ -252,3 +252,15 @@ Append-only. Newest at the bottom. One entry per Claude session.
 - **Decided with the team:** Kaszti: flash over the native port (one cable, no UART); keep one cable in the native port while taping; commit and push now, continue the test on the laptop.
 - **Left open:** gain test and the pilot recording; pilot scoring script (steps per pass on both channels, `footstep_v2` sanity, pace fit → `pace.json`); firmware twin of `walk_v1` and `footstep_v2`; F-261207-1700.
 - **Next session should:** on ep-laptop: pull, `rzlab build-ui`, plug the rig's native USB port only, start the Lab, do the gain test, record the pilot (`walk-pass-v2`, P1 only), then score it.
+
+## 2026-12-14 (ep-laptop, work day, office lab day 1)
+- **Did:**
+  - `walk-pass-v2` day 1 on the office floor (ground floor, laminated wood, 4 m line 1.0 m in front of the case), board `rzn-601aac` on COM17, Lab on Python 3.12. Gain test at ×4 → ×16, then ×8, then per round as the team chose.
+  - Start silence `_01`; P2 R1–R8 (`_03, 04, 06, 07, 09, 10, 11, 12`) = 60 passes; P1 R1–R8 (`_13, 15, 16, 17, 18, 19, 22, 23`) = 60 passes; end silence `_24`. 0 lost samples in every recording; P1's have 0 clipped samples, P2's 4 passes with 15–46 clipped samples are kept by the team's call.
+  - Passes marked live by `scratch/autopass.py` (step detector → the Lab's mark API, so the runner card counts them), label edges refined from the WAV. New this afternoon: `AUTOPASS_MIN_THR_MV` and `AUTOPASS_START_HOLD_S` overrides, `scratch/silence.py` for the timed silence; my per-pass checker read the WAV wrong at first (int32 holds the 24-bit value unshifted), fixed before any report.
+  - One label moved by hand (`_18` pass 1: the detector opened it on P1 stepping onto the mark).
+  - `data/2026-12-14_office_lab_sessions.md`: which recording is which, peaks per pass, what does not count.
+- **Playbooks:** research (recording), wrap-up. L0 gate: round 1 failed on ruff in `scratch/silence.py` (F-261214-3a13, fixed, pass). No verify: no change in `ml/`, `tools/`, `schemas/`, `packs/` (scratch scripts only).
+- **Decided with the team:** Kaszti: walkers in blocks, not turns; P1 at ×4, ×2 for fast; retake P1 R2 and R7; delete `_20` and `_21`; earlier P2 retakes and kept clipping as noted in the session file.
+- **Left open:** `_20` and `_21` still on disk (deleting a WAV is blocked for Claude; F-261214-893b); `_14` (probably fine) kept as not used; `_09`'s notes say boots for a socks round; corrections F-261214-63e8, -323b, -87d1 → retro due.
+- **Next session should:** run the retro first, then the pilot scorer on day 1 (steps on both channels, `footstep_v2` sanity, cadence → `fit_pace_model` → `pace.json`, in-sample) and an EXP note; plan day 2 on the same floor.
