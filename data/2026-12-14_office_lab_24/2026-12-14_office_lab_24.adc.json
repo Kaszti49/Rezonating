@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "session": "2026-12-14_office_lab_24",
+  "node": "rzn-601aac",
+  "firmware": "bringup-0.3.0",
+  "start_utc": "2026-12-14T08:42:13.962Z",
+  "sample_rate": 1996,
+  "sample_rate_nominal": 2000,
+  "sample_rate_measured": 1996.3691,
+  "stream": "adc_raw",
+  "clock": "ltc6903",
+  "first_sample": 0,
+  "t_dev_us": 7300443415,
+  "loss": {
+    "device": 0,
+    "link": 0,
+    "host": 0
+  },
+  "link": "usb",
+  "kind": "continuous",
+  "channels": [
+    {
+      "ch": 0,
+      "head": "unknown",
+      "serial": "unknown",
+      "units": "V",
+      "scale": 3.5762788286319847e-08,
+      "gain": 4,
+      "surface": "laminated wood",
+      "position_m": [
+        0.0615,
+        0.0
+      ]
+    },
+    {
+      "ch": 1,
+      "head": "unknown",
+      "serial": "unknown",
+      "units": "V",
+      "scale": 3.5762788286319847e-08,
+      "gain": 4,
+      "surface": "laminated wood",
+      "position_m": [
+        -0.0615,
+        0.0
+      ]
+    }
+  ],
+  "protocol": "walk-pass-v2",
+  "notes": "rzlab: frames=147045; rate_source=fit; floor=ground; persons=P1,P2; ended=stop\noffice lab, ground floor, laminated wood, both in boots, 4 m line 1.0 m in front of the case, geophones along the line (ch0 right = top end, ch1 left = bottom end, 123 mm apart; x along the line, case centre origin), gain 4, round silence-end, walkers recorded in blocks not turns (deviates from walk-pass-v2). Passes marked live by Claude's step detector via the mark API (src key = detector, not a person); edges refined from the signal after stop. silence-end",
+  "labels": [
+    {
+      "t0": 0.0,
+      "t1": 12.202404809619239,
+      "i0": 0,
+      "i1": 24356,
+      "src": "review",
+      "label": "bad"
+    },
+    {
+      "t0": 12.226452905811623,
+      "t1": 72.24098196392785,
+      "i0": 24404,
+      "i1": 144193,
+      "src": "key",
+      "unc_ms": 12.4,
+      "label": "silence"
+    },
+    {
+      "t0": 72.21342685370742,
+      "t1": 73.66983967935872,
+      "i0": 144138,
+      "i1": 147045,
+      "src": "review",
+      "label": "bad"
+    }
+  ]
+}

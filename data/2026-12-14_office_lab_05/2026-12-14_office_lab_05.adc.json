@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "session": "2026-12-14_office_lab_05",
+  "node": "rzn-601aac",
+  "firmware": "bringup-0.3.0",
+  "start_utc": "2026-12-14T07:26:20.288Z",
+  "sample_rate": 1996,
+  "sample_rate_nominal": 2000,
+  "sample_rate_measured": 1996.3498,
+  "stream": "adc_raw",
+  "clock": "ltc6903",
+  "first_sample": 0,
+  "t_dev_us": 2746632006,
+  "loss": {
+    "device": 0,
+    "link": 0,
+    "host": 0
+  },
+  "link": "usb",
+  "kind": "continuous",
+  "channels": [
+    {
+      "ch": 0,
+      "head": "unknown",
+      "serial": "unknown",
+      "units": "V",
+      "scale": 1.7881394143159923e-08,
+      "gain": 8,
+      "surface": "laminated wood",
+      "position_m": [
+        0.0615,
+        0.0
+      ]
+    },
+    {
+      "ch": 1,
+      "head": "unknown",
+      "serial": "unknown",
+      "units": "V",
+      "scale": 1.7881394143159923e-08,
+      "gain": 8,
+      "surface": "laminated wood",
+      "position_m": [
+        -0.0615,
+        0.0
+      ]
+    }
+  ],
+  "protocol": "walk-pass-v2",
+  "notes": "rzlab: frames=66621; rate_source=fit; floor=ground; persons=P2; ended=stop\noffice lab, ground floor, laminated wood, both in boots, 4 m line 1.0 m in front of the case, geophones along the line (ch0 right = top end, ch1 left = bottom end, 123 mm apart; x along the line, case centre origin), gain 8, round R3, walkers recorded in blocks not turns (deviates from walk-pass-v2). Passes marked live by Claude's step detector via the mark API (src key = detector, not a person); edges refined from the signal after stop.",
+  "labels": [
+    {
+      "t0": 1.186372745490982,
+      "t1": 3.029559118236473,
+      "i0": 2368,
+      "i1": 6047,
+      "src": "key",
+      "label": "bad"
+    },
+    {
+      "t0": 5.699899799599199,
+      "t1": 8.832665330661323,
+      "i0": 11377,
+      "i1": 17630,
+      "src": "key",
+      "label": "walk",
+      "person": "P2",
+      "pace": "fast",
+      "shoes": true
+    },
+    {
+      "t0": 11.899799599198397,
+      "t1": 15.230961923847696,
+      "i0": 23752,
+      "i1": 30401,
+      "src": "key",
+      "label": "bad"
+    },
+    {
+      "t0": 18.74448897795591,
+      "t1": 21.579659318637276,
+      "i0": 37414,
+      "i1": 43073,
+      "src": "key",
+      "label": "bad"
+    },
+    {
+      "t0": 25.241983967935873,
+      "t1": 28.225951903807616,
+      "i0": 50383,
+      "i1": 56339,
+      "src": "key",
+      "label": "walk",
+      "person": "P2",
+      "pace": "fast",
+      "shoes": true
+    }
+  ]
+}

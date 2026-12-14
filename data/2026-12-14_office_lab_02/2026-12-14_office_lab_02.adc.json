@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "session": "2026-12-14_office_lab_02",
+  "node": "rzn-601aac",
+  "firmware": "bringup-0.3.0",
+  "start_utc": "2026-12-14T07:04:30.396Z",
+  "sample_rate": 1996,
+  "sample_rate_nominal": 2000,
+  "sample_rate_measured": 1996.3526,
+  "stream": "adc_raw",
+  "clock": "ltc6903",
+  "first_sample": 0,
+  "t_dev_us": 1436700348,
+  "loss": {
+    "device": 0,
+    "link": 0,
+    "host": 0
+  },
+  "link": "usb",
+  "kind": "continuous",
+  "channels": [
+    {
+      "ch": 0,
+      "head": "unknown",
+      "serial": "unknown",
+      "units": "V",
+      "scale": 8.940697071579962e-09,
+      "gain": 16,
+      "surface": "laminated wood",
+      "position_m": [
+        0.0615,
+        0.0
+      ]
+    },
+    {
+      "ch": 1,
+      "head": "unknown",
+      "serial": "unknown",
+      "units": "V",
+      "scale": 8.940697071579962e-09,
+      "gain": 16,
+      "surface": "laminated wood",
+      "position_m": [
+        -0.0615,
+        0.0
+      ]
+    }
+  ],
+  "protocol": "walk-pass-v2",
+  "notes": "rzlab: frames=491109; rate_source=fit; floor=ground; persons=P2; ended=stop\noffice lab, ground floor, laminated wood, both in boots, 4 m line 1.0 m in front of the case, geophones along the line (ch0 right = top end, ch1 left = bottom end, 123 mm apart; x along the line, case centre origin), gain 16, round R1, walkers recorded in blocks not turns (deviates from walk-pass-v2: 18 separate recordings, silence, P2 R1-R8, P1 R1-R8, silence)",
+  "labels": [
+    {
+      "t0": 0.0,
+      "t1": 246.04659318637275,
+      "i0": 0,
+      "i1": 491109,
+      "src": "review",
+      "label": "bad"
+    }
+  ]
+}
