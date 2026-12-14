@@ -553,13 +553,18 @@ def _model_file(path, intercept: float, threshold: float = 0.6) -> None:
     )
 
 
-def _walk_then_quiet(loc: Locator, ring: SampleRing, n_steps: int, start: int = 0, seed: int = 6) -> int:
+def _walk_then_quiet(
+    loc: Locator, ring: SampleRing, n_steps: int, start: int = 0, seed: int = 6, ring_hz: float | None = None
+) -> int:
     """Steps every 0.6 s after WARM_S of quiet, then 3 s of quiet so the walk ends. Returns the next sample index."""
     n = int(FS * (WARM_S + 0.6 * n_steps + 3.5))
     t = np.arange(n) / FS
     x = 20.0 * np.random.default_rng(seed).standard_normal((n, 2))
     for i in range(n_steps):
         x += (5e4 * knock(t - WARM_S - i * 0.6))[:, None]
+        if ring_hz is not None:  # a second walker: the floor rings at ring_hz under their step
+            tt = t - WARM_S - i * 0.6
+            x += (3e4 * np.where(tt >= 0, np.sin(2 * np.pi * ring_hz * tt) * np.exp(-tt / 0.05), 0.0))[:, None]
     for i in range(0, n, 80):
         ring.write(start + i, np.round(x[i : i + 80]).astype(np.int32))
         loc.tick()
@@ -617,3 +622,98 @@ def test_no_model_no_walker_and_no_check(tmp_path) -> None:
     (tmp_path / "footprint.json").write_text("{broken", encoding="utf-8")
     loc.person.reload()
     assert "footprint.json" in loc.view()["person"]["model"]["error"]
+
+
+def _enrol_walks(loc: Locator, ring: SampleRing, plan: list[tuple[str, float | None, str | None]]) -> None:
+    nxt = 0
+    for k, (person, ring_hz, pace) in enumerate(plan):
+        loc.person.set_enrol(person, pace)
+        nxt = _walk_then_quiet(loc, ring, 4, start=nxt, seed=20 + k, ring_hz=ring_hz)
+
+
+def test_enrol_here_keeps_walks_refits_and_undoes(tmp_path) -> None:
+    from rezonating_lab.server.person import RefitError
+
+    ring = SampleRing(2, int(FS * 200))
+    mgr = FakeManager(ring)
+    loc = Locator(mgr, tmp_path / "locate.json")  # no model yet: enrolment works from nothing
+    loc.person.set_truth("P1", None)
+    loc.person.set_enrol("P1", "normal")
+    assert loc.person.truth["person"] is None  # a walk is either checked or enrolled
+    plan = [("P1", None, "normal"), ("P2", 60.0, "normal")] * 3
+    _enrol_walks(loc, ring, plan)
+    enrolled = [e for e in mgr.events if e["type"] == "locate_enrol"]
+    assert len(enrolled) == 6 and all(e["kept"] for e in enrolled)
+    assert not [e for e in mgr.events if e["type"] in ("locate_walker", "locate_check")]
+    v = loc.view()["person"]["enrol"]
+    assert v["counts"]["P1"]["walks"] == 3 and v["counts"]["P2"]["normal"] == 3 and v["can_undo_refit"] is False
+    rows = (tmp_path / "footprint_enrol.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(rows) == 6 and len(json.loads(rows[0])["fps"][0]) == 40
+
+    with pytest.raises(RefitError, match="day-1"):
+        loc.person.refit(True, tmp_path / "nowhere")
+    res = loc.person.refit(False, None)
+    assert res["source"] == "here" and res["heldout_here"]["walks"] == 6
+    assert res["heldout_here"]["right"] >= 5 and res["heldout_here"]["wrong"] == 0
+    assert res["pace"].startswith("kept")  # normal walks only: no slow and fast margins
+    pv = loc.view()["person"]
+    assert pv["model"]["loaded"] and pv["model"]["source"] == "here" and pv["enrol"]["refit"]["state"] == "done"
+    assert not (tmp_path / "footprint_prev.json").exists()  # there was no model before
+
+    # the refitted model names the next walk live
+    loc.person.set_enrol(None, None)
+    loc.person.set_truth("P2", None)
+    _walk_then_quiet(loc, ring, 4, start=int(FS * 120), seed=99, ring_hz=60.0)
+    checks = [e for e in mgr.events if e["type"] == "locate_check"]
+    assert checks and checks[-1]["walker"] == "P2"
+
+    # a second refit keeps the first model as footprint_prev.json; undo puts it back
+    first = (tmp_path / "footprint.json").read_text(encoding="utf-8")
+    loc.person.refit(False, None)
+    assert (tmp_path / "footprint_prev.json").read_text(encoding="utf-8") == first
+    assert loc.person.restore_previous() == ["footprint.json"]
+    assert (tmp_path / "footprint.json").read_text(encoding="utf-8") == first
+
+    assert loc.person.undo_enrol_walk()["person"] == "P2"
+    # clear keeps the old file under a new name
+    assert len((tmp_path / "footprint_enrol.jsonl").read_text(encoding="utf-8").splitlines()) == 5
+    name = loc.person.clear_enrol()
+    assert name and (tmp_path / name).exists() and not (tmp_path / "footprint_enrol.jsonl").exists()
+    assert loc.view()["person"]["enrol"]["counts"] == {}
+    with pytest.raises(RefitError, match="at least"):
+        loc.person.refit(False, None)
+    json.dumps(loc.view())
+
+
+def test_enrolled_walks_survive_a_restart(tmp_path) -> None:
+    ring = SampleRing(2, int(FS * 60))
+    loc = Locator(FakeManager(ring), tmp_path / "locate.json")
+    _enrol_walks(loc, ring, [("P2", None, "fast")])
+    (tmp_path / "footprint_enrol.jsonl").open("a", encoding="utf-8").write("not json\n")
+    again = Locator(FakeManager(SampleRing(2, 100)), tmp_path / "locate.json")
+    assert again.view()["person"]["enrol"]["counts"]["P2"]["fast"] == 1
+
+
+def test_check_and_enrol_routes(tmp_path) -> None:
+    from fastapi.testclient import TestClient
+    from rezonating_lab.recorder.config import LabConfig
+    from rezonating_lab.server.app import create_app
+    from rezonating_lab.server.device import DeviceManager
+
+    cfg = LabConfig(config_path=tmp_path / "rzlab" / "config.toml", staging_dir=tmp_path / "staging")
+    (tmp_path / "rzlab").mkdir()
+    app = create_app(8765, manager=DeviceManager(embedded_sim=False), static_dir=tmp_path / "no-static", lab_config=cfg)
+    with TestClient(app, base_url="http://127.0.0.1:8765") as c:
+        assert c.post("/api/locate/enrol", json={"person": "Kim"}).status_code == 422
+        assert c.post("/api/locate/check", json={"person": "nobody"}).status_code == 422
+        v = c.post("/api/locate/check", json={"person": "stranger", "pace": "fast"}).json()
+        assert v["person"]["check"]["truth"] == {"person": "stranger", "pace": "fast"}
+        v = c.post("/api/locate/enrol", json={"person": "P3", "pace": "slow"}).json()
+        assert v["person"]["enrol"]["person"] == "P3" and v["person"]["check"]["truth"]["person"] is None
+        assert c.post("/api/locate/enrol/undo").status_code == 409
+        r = c.post("/api/locate/enrol/refit", json={"with_day1": False})
+        assert r.status_code == 409 and "at least" in r.json()["error"]["message"]
+        assert c.get("/api/locate").json()["person"]["enrol"]["refit"]["state"] == "error"
+        assert c.post("/api/locate/enrol/undo-refit").status_code == 409
+        assert c.post("/api/locate/enrol/clear").status_code == 200
+        assert c.post("/api/locate/check/reset").json()["person"]["check"]["tally"]["right"] == 0

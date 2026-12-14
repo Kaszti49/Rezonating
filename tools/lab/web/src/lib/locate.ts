@@ -72,8 +72,63 @@ export interface CheckTally {
   by_person: Record<string, { right: number; unknown: number; wrong: number }>;
 }
 
+export interface EnrolCounts {
+  walks: number;
+  steps: number;
+  slow: number;
+  normal: number;
+  fast: number;
+}
+
+/** The last refit (POST /api/locate/enrol/refit). */
+export interface RefitState {
+  state: 'idle' | 'running' | 'done' | 'error' | 'restored';
+  error?: string;
+  t?: string;
+  source?: 'here' | 'here+day1';
+  steps?: number;
+  walks_here?: Record<string, number>;
+  unknown_threshold?: number;
+  heldout_all?: { walks: number; accuracy: number };
+  /** The walks enrolled here, each held out once: right / unknown / wrong under the new threshold. */
+  heldout_here?: { walks: number; right: number; unknown: number; wrong: number };
+  pace?: string;
+  files?: string[];
+}
+
+/** One walk that ended in enrol mode (`locate_enrol`, and `person.enrol.last`). */
+export interface EnrolWalk {
+  t: string;
+  walk: string;
+  person: string;
+  pace: Pace | null;
+  steps: number;
+  fingerprinted: number;
+  cadence_spm: number | null;
+  /** False when it had fewer than 2 fingerprinted steps. */
+  kept: boolean;
+}
+
 export interface PersonView {
-  model: { loaded: boolean; classes: string[]; unknown_threshold: number | null; steps: number | null; error: string | null };
+  model: {
+    loaded: boolean;
+    classes: string[];
+    unknown_threshold: number | null;
+    steps: number | null;
+    /** "day1" (enrolled from recordings), "here" or "here+day1" (refit on the Locate page). */
+    source: string | null;
+    fitted: string | null;
+    error: string | null;
+  };
+  enrol: {
+    person: string | null;
+    pace: Pace | null;
+    counts: Record<string, EnrolCounts>;
+    last: EnrolWalk | null;
+    min_walks: number;
+    refit: RefitState;
+    can_undo_refit: boolean;
+  };
   /** names.json on this machine (pseudonym -> name); never stored anywhere else. */
   names: Record<string, string>;
   current: LocateWalker | null;
@@ -168,4 +223,11 @@ export const locateApi = {
   setTruth: (person: string | null, pace: Pace | null) =>
     request<LocateState>('POST', '/api/locate/check', { person, pace }),
   resetCheck: () => request<LocateState>('POST', '/api/locate/check/reset', {}),
+  /** Enrol mode: who walks now (null stops enrolling); stops check mode. */
+  setEnrol: (person: string | null, pace: Pace | null) =>
+    request<LocateState>('POST', '/api/locate/enrol', { person, pace }),
+  undoEnrolWalk: () => request<LocateState>('POST', '/api/locate/enrol/undo', {}),
+  clearEnrol: () => request<LocateState>('POST', '/api/locate/enrol/clear', {}),
+  refit: (withDay1: boolean) => request<LocateState>('POST', '/api/locate/enrol/refit', { with_day1: withDay1 }),
+  undoRefit: () => request<LocateState>('POST', '/api/locate/enrol/undo-refit', {}),
 };

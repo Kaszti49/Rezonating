@@ -498,7 +498,7 @@ def create_app(
     register_dataset_routes(app, cfg)
     register_bench_routes(app, cfg, mgr)
     register_experiment_routes(app, cfg)
-    register_locate_routes(app, loc)
+    register_locate_routes(app, loc, lambda: cfg.data_root)
     register_home_routes(app, cfg)
 
     # ----------------------------------------------------------------------------------- WebSocket

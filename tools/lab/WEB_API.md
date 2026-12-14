@@ -1432,8 +1432,20 @@ located either: `skipped_clipped`.
   without a pace in the truth or the answer). A walk is scored 2 s after its last step against the truth set at that
   moment; a stranger is right when the answer is `"unknown"`; fewer than 2 fingerprinted steps is `too_short` (not
   counted). Each row is also appended to `footprint_check.jsonl` next to the model.
+- `locate_enrol`: a walk that ended in enrol mode: `{t, walk, person, pace, steps, cadence_spm, fingerprinted, kept}`
+  (`kept` false below 2 fingerprinted steps). Kept walks, with their step fingerprints, are appended to
+  `footprint_enrol.jsonl` next to the model. Enrol mode needs no model: steps are fingerprinted from the first one.
 
-The `locate` view also carries `person`: `{model: {loaded, classes, unknown_threshold, steps, error}, names (from
+**Refit** (`rezonating_ml.footprint.fit_footprint_model`, D-033): the walks enrolled here (at least 3 per person, two
+people unless the day-1 recordings are included), each its own held-out group, plus with `with_day1` every labelled
+walk under the data root (`collect_steps`). Writes `footprint.json`, and `pace.json` when the walks carry enough pace
+labels (normal walks per person, some slow and fast; otherwise the old one is kept and `refit.pace` says why). The files
+they replace go to `footprint_prev.json` / `pace_prev.json` (*Undo refit*). `refit.heldout_here` scores each walk
+enrolled here with the model fitted without it, under the new unknown threshold.
+
+The `locate` view also carries `person`: `{model: {loaded, classes, unknown_threshold, steps, source ("day1" | "here" |
+"here+day1"), fitted, error}, enrol: {person, pace, counts: {person: {walks, steps, slow, normal, fast}}, last (the newest
+`locate_enrol`), min_walks, refit: {state ("idle" | "running" | "done" | "error" | "restored"), …}, can_undo_refit}, names (from
 `names.json`), current (the newest `locate_walker`), skipped, check: {truth: {person, pace}, tally: {right, unknown,
 wrong, too_short, pace_right, pace_n, by_person: {person: {right, unknown, wrong}}}, walks (the last 40 scored)}}`.
 
@@ -1447,6 +1459,11 @@ wrong, too_short, pace_right, pace_n, by_person: {person: {right, unknown, wrong
 | `POST /api/locate/clear` | | the view with an empty `recent` |
 | `POST /api/locate/check` | `{person: "P1"… \| "stranger" \| null, pace: "slow"\|"normal"\|"fast"\|null}` | the view; who walks now (null stops checking). `422 bad_person` for anything else |
 | `POST /api/locate/check/reset` | | the view with an empty check score |
+| `POST /api/locate/enrol` | `{person: "P1"… \| null, pace: "slow"\|"normal"\|"fast"\|null}` | the view; who walks now in enrol mode (null stops; a person stops check mode). `422 bad_person` |
+| `POST /api/locate/enrol/undo` | | the view without the newest enrolled walk. `409 nothing_to_undo` |
+| `POST /api/locate/enrol/clear` | | the view with no enrolled walks (`footprint_enrol.jsonl` is renamed, not deleted) |
+| `POST /api/locate/enrol/refit` | `{with_day1: bool}` | the view after the refit (seconds; with day 1 up to a minute). `409 refit_failed` with the reason |
+| `POST /api/locate/enrol/undo-refit` | | the view with the models from before the last refit. `409 nothing_to_undo` |
 
 The pace limits are read from `pace.json` next to `locate.json` when it changes (`rezonating_ml.walk.PaceModel`), the
 person model from `footprint.json` (`rezonating_ml.footprint.FootprintModel`); both are written by

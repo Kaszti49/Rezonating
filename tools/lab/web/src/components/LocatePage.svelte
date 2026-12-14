@@ -34,6 +34,49 @@
     await app.run('locate', async () => (app.locate = await locateApi.resetCheck()));
   }
 
+  // Enrol here: walks done on the spot become the person model (Refit).
+  const enrol = $derived(person?.enrol ?? null);
+  const enrolPeople = $derived.by(() => {
+    const all = new Set<string>(['P1', 'P2', ...classes, ...Object.keys(names), ...Object.keys(enrol?.counts ?? {})]);
+    if (extraPerson) all.add(extraPerson);
+    return [...all].filter((x) => /^P\d+$/.test(x)).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+  });
+  let extraPerson = $state<string | null>(null);
+  let withDay1 = $state(false);
+  let clearArmed = $state(false);
+  const refit = $derived(enrol?.refit ?? null);
+  const refitting = $derived(app.busy === 'refit');
+  const enoughToRefit = $derived.by(() => {
+    const c = Object.values(enrol?.counts ?? {});
+    const min = enrol?.min_walks ?? 3;
+    return c.length > 0 && c.every((x) => x.walks >= min) && (c.length >= 2 || withDay1);
+  });
+
+  function addPerson(): void {
+    extraPerson = `P${enrolPeople.length ? Math.max(...enrolPeople.map((x) => Number(x.slice(1)))) + 1 : 1}`;
+  }
+  async function setEnrol(p: string | null, pace: Pace | null): Promise<void> {
+    await app.run('locate', async () => (app.locate = await locateApi.setEnrol(p, pace)));
+  }
+  async function undoEnrolWalk(): Promise<void> {
+    await app.run('locate', async () => (app.locate = await locateApi.undoEnrolWalk()));
+  }
+  async function clearEnrol(): Promise<void> {
+    if (!clearArmed) {
+      clearArmed = true;
+      setTimeout(() => (clearArmed = false), 4000);
+      return;
+    }
+    clearArmed = false;
+    await app.run('locate', async () => (app.locate = await locateApi.clearEnrol()));
+  }
+  async function doRefit(): Promise<void> {
+    await app.run('refit', async () => (app.locate = await locateApi.refit(withDay1)));
+  }
+  async function undoRefit(): Promise<void> {
+    await app.run('locate', async () => (app.locate = await locateApi.undoRefit()));
+  }
+
   async function swapSides(): Promise<void> {
     await app.run('locate', async () => (app.locate = await locateApi.swap(!(st?.swap_sides ?? false))));
   }
@@ -62,7 +105,8 @@
       <header><h2>Who is walking</h2></header>
       {#if !person?.model.loaded}
         <p class="small muted">
-          No person model. Enrol on this PC:<br /><code>python -m rezonating_ml.footprint enrol --data-root &lt;Recordings&gt; --out-dir %APPDATA%\rzlab</code>
+          No person model yet. Walk a few passes each under <b>Enrol here</b> below and press <b>Refit</b>, or enrol from
+          recordings: <code>python -m rezonating_ml.footprint enrol --data-root &lt;Recordings&gt; --out-dir %APPDATA%\rzlab</code>
         </p>
         {#if person?.model.error}<p class="small note">{person.model.error}</p>{/if}
       {:else if who && who.walker}
@@ -79,8 +123,73 @@
           </div>
         {/if}
         <p class="small muted">{who.scored_steps} of {who.steps} steps fingerprinted in this walk</p>
+        <p class="small muted">
+          Model: {person.model.source === 'here' ? 'enrolled here' : person.model.source === 'here+day1' ? 'enrolled here + day 1' : 'day-1 recordings'}{person.model.fitted ? `, ${person.model.fitted.replace('T', ' ')}` : ''}
+        </p>
       {:else}
         <p class="small muted">Waiting for a walk… (the answer comes 0.65 s after each step)</p>
+      {/if}
+    </div>
+
+
+    <div class="card">
+      <header><h2>Enrol here</h2></header>
+      <p class="small muted">
+        Teach it on this spot: press who walks, then walk past the way you normally would. Each walk is kept 2 s after
+        its last step. Aim for 15 walks each, a mix of slow, normal and fast; then press <b>Refit</b>.
+      </p>
+      <div class="row">
+        {#each enrolPeople as c (c)}
+          <button class:on={enrol?.person === c} onclick={() => setEnrol(c, enrol?.pace ?? null)}>{personWord(c, names)}</button>
+        {/each}
+        <button title="enrol one more person" onclick={addPerson}>+</button>
+        <button class:on={!enrol?.person} onclick={() => setEnrol(null, null)}>Off</button>
+      </div>
+      <div class="row">
+        {#each ['slow', 'normal', 'fast'] as const as q (q)}
+          <button class:on={enrol?.pace === q} disabled={!enrol?.person} onclick={() => setEnrol(enrol?.person ?? null, enrol?.pace === q ? null : q)}>{q}</button>
+        {/each}
+      </div>
+      {#if enrol?.person}
+        <p class="small rec">● Enrolling {personWord(enrol.person, names)}{enrol.pace ? `, ${enrol.pace}` : ''}: walk now</p>
+      {/if}
+      {#if enrol?.last}
+        <p class="small">
+          Last walk: {personWord(enrol.last.person, names)} · {enrol.last.fingerprinted} of {enrol.last.steps} steps
+          {enrol.last.kept ? 'kept' : 'too short, not kept'}{enrol.last.cadence_spm ? ` · ${Math.round(enrol.last.cadence_spm)} steps/min` : ''}
+        </p>
+      {/if}
+      {#each Object.entries(enrol?.counts ?? {}) as [p, c] (p)}
+        <p class="small">
+          <b>{personWord(p, names)}</b>: {c.walks} walks ({c.steps} steps) · slow {c.slow}, normal {c.normal}, fast {c.fast}
+        </p>
+      {/each}
+      <div class="row">
+        <button disabled={!enrol?.last?.kept} onclick={undoEnrolWalk} title="drop the newest enrolled walk">Drop last walk</button>
+        <button disabled={!Object.keys(enrol?.counts ?? {}).length} onclick={clearEnrol}>{clearArmed ? 'Sure? Click again' : 'Start over'}</button>
+      </div>
+      <label class="small"><input type="checkbox" bind:checked={withDay1} /> include the day-1 recordings (data root)</label>
+      <div class="row">
+        <button class="primary" disabled={!enoughToRefit || refitting} onclick={doRefit}>
+          {refitting ? 'Refitting…' : 'Refit'}
+        </button>
+        <button disabled={!enrol?.can_undo_refit || refitting} onclick={undoRefit}>Undo refit</button>
+      </div>
+      {#if !enoughToRefit}
+        <p class="small muted">Refit needs {enrol?.min_walks ?? 3} walks of each person{withDay1 ? '' : ', two people at least'}.</p>
+      {/if}
+      {#if refit?.state === 'done' && refit.heldout_here}
+        {@const hh = refit.heldout_here}
+        <p class="small">
+          Refit {refit.t?.slice(11)} ({refit.source === 'here' ? 'walks here only' : 'here + day 1'}, {refit.steps} steps). Each walk
+          here left out once and then named: <b>{hh.right} right</b>, {hh.unknown} unknown, {hh.wrong} wrong of {hh.walks}
+          (right among answered {pct(hh.right, hh.right + hh.wrong)}) · unknown below {refit.unknown_threshold?.toFixed(2)} · pace {refit.pace}
+        </p>
+        <p class="small muted">That is a forecast. Test it for real with <b>Check the claim</b> on new walks.</p>
+      {:else if refit?.state === 'error'}
+        <p class="small note">Refit failed: {refit.error}</p>
+      {:else if refit?.state === 'restored'}
+        <p class="small muted">Previous model restored ({refit.files?.join(', ')}).</p>
       {/if}
     </div>
 
@@ -358,6 +467,10 @@
   .walks li.unknown b,
   .walks li.too_short b {
     color: var(--muted);
+  }
+  .rec {
+    color: var(--bad, #c8463a);
+    font-weight: 650;
   }
   code {
     font-size: 11px;

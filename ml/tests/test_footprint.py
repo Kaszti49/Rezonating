@@ -94,6 +94,9 @@ def test_fit_names_two_walkers_and_sets_the_unknown_threshold_on_held_out_walks(
     m, rep = FP.fit_footprint_model(X, y, walks, groups)
     assert m.classes == ("P1", "P2") and m.coef.shape == (1, 40)
     assert rep["heldout_walk_accuracy"] >= 0.9
+    rows = rep["heldout"]
+    assert len(rows) == rep["heldout_walks"] == len(set(walks))
+    assert sum(r["said"] == r["person"] for r in rows) / len(rows) == rep["heldout_walk_accuracy"]
     p = m.proba(X)
     assert np.allclose(p.sum(1), 1.0)
     assert m.walk(X[np.array(y) == "P1"][:4])[0] == "P1"

@@ -252,7 +252,7 @@ def fit_footprint_model(
     y, walks, groups = np.asarray(y, object), np.asarray(walks, object), np.asarray(groups, object)
     if len(set(y.tolist())) < 2:
         raise ValueError("need steps of at least two walkers")
-    conf, right = [], []
+    conf, right, rows = [], [], []
     for g in sorted(set(groups.tolist())):
         tr, te = groups != g, groups == g
         if len(set(y[tr].tolist())) < len(set(y.tolist())):
@@ -264,6 +264,7 @@ def fit_footprint_model(
             label, c = m.walk(X[sel])
             conf.append(c)
             right.append(label == y[sel][0])
+            rows.append({"walk": str(w), "group": str(g), "person": str(y[sel][0]), "said": label, "confidence": c})
     if not conf:
         raise ValueError("no recording could be held out (each walker needs two recordings)")
     thr = fit_unknown_threshold(conf, keep=keep)
@@ -271,7 +272,12 @@ def fit_footprint_model(
     meta = {"steps": int(len(y)), "walks": int(len(set(walks.tolist()))), "recordings": int(len(set(groups.tolist())))}
     meta.update(info or {})
     model = FootprintModel(classes, mean, scale, coef, icpt, thr, meta)
-    report = {"heldout_walks": len(right), "heldout_walk_accuracy": float(np.mean(right)), "unknown_threshold": thr}
+    report = {
+        "heldout_walks": len(right),
+        "heldout_walk_accuracy": float(np.mean(right)),
+        "unknown_threshold": thr,
+        "heldout": rows,  # each held-out walk: its vote before the unknown threshold ("said") and confidence
+    }
     return model, report
 
 
@@ -291,12 +297,12 @@ def _load_recording(d: Path) -> tuple[dict[str, Any], np.ndarray] | None:
     return side, codes[:, :2].astype(np.float64) * scale
 
 
-def enrol(
+def collect_steps(
     data_root: Path, pack: Mapping[str, Any] | str | Path | None = None, protocol: str = "walk-pass-v2"
 ) -> dict[str, Any]:
     """Every ``walk`` label with a person under ``data_root`` (one folder per recording; folders starting with ``_``
-    are skipped, so are ``bad`` labels and other protocols) -> steps -> fingerprints -> the person model and the pace
-    model. Returns {"model", "pace", "report", "steps"}; nothing is written here."""
+    are skipped, so are ``bad`` labels and other protocols) -> step fingerprints. Returns {"X" (n, 40), "y", "walks",
+    "groups" (recording names), "cadence", "cadence_person", "cadence_pace"} (one cadence per walk that has one)."""
     X, y, walks, groups, cad, cad_p, cad_q = [], [], [], [], [], [], []
     for d in sorted(p for p in Path(data_root).iterdir() if p.is_dir() and not p.name.startswith(("_", "."))):
         got = _load_recording(d)
@@ -331,12 +337,31 @@ def enrol(
                 cad_q.append(str(lb["pace"]))
     if not X:
         raise ValueError(f"no labelled walks under {data_root}")
+    return {
+        "X": np.stack(X),
+        "y": y,
+        "walks": walks,
+        "groups": groups,
+        "cadence": cad,
+        "cadence_person": cad_p,
+        "cadence_pace": cad_q,
+    }
+
+
+def enrol(
+    data_root: Path, pack: Mapping[str, Any] | str | Path | None = None, protocol: str = "walk-pass-v2"
+) -> dict[str, Any]:
+    """``collect_steps`` -> the person model and the pace model. Returns {"model", "pace", "report", "steps"};
+    nothing is written here."""
+    s = collect_steps(data_root, pack, protocol)
     model, report = fit_footprint_model(
-        np.stack(X), y, walks, groups, info={"protocol": protocol, "data_root_name": Path(data_root).name}
+        s["X"], s["y"], s["walks"], s["groups"], info={"protocol": protocol, "data_root_name": Path(data_root).name}
     )
-    pace = fit_pace_model(cad, cad_p, cad_q, info={"walks_with_cadence": len(cad)})
-    report["walkers"] = {p: int(sum(1 for v in y if v == p)) for p in model.classes}
-    return {"model": model, "pace": pace, "report": report, "steps": len(X)}
+    pace = fit_pace_model(
+        s["cadence"], s["cadence_person"], s["cadence_pace"], info={"walks_with_cadence": len(s["cadence"])}
+    )
+    report["walkers"] = {p: int(sum(1 for v in s["y"] if v == p)) for p in model.classes}
+    return {"model": model, "pace": pace, "report": report, "steps": len(s["X"])}
 
 
 # ------------------------------------------------------------------------------------------------ test vectors
