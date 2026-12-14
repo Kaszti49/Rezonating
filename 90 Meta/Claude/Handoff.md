@@ -19,11 +19,12 @@ updated: 2026-12-14
 | --- | --- |
 | Kaszti | Say whether `_14` gets deleted too (`_20`, `_21` are deleted). Day 2 date on the same floor (about a week later); consent forms; strangers for `stranger-pass-v1` |
 | Viktor | Firmware twins of `footstep_v2` and `walk_v1` (vectors in `ml/tests/vectors/`); README pin map; review `firmware/rig-s3` |
-| Claude | **Retro first** (three corrections today). Then the day-1 scorer in `scratch/`: steps on both channels per pass, `footstep_v2` finite and not one-band, cadence → `fit_pace_model` → `%APPDATA%\rzlab\pace.json` (in-sample), EXP note. Then the two-day scorer once day 2 exists |
+| Claude | **Retro first** (three corrections today). Day-1 scorer done on pc-10: [[EXP-007 Day-1 footprint on our floor]], code in `scratch/footprint/` (`footprint_id.py enrol` / `identify`), WAVs and outputs on the pc-10 data root `Desktop\EP_RezonatingProject\Recordings\` (`_suppressed\`, `_analysis\`). Next: write the three decision proposals in EXP-007 once Kaszti says so; score day 1 → day 2 with `footprint_id.py` unchanged |
 
 ## Open questions
 - Day 2 date; who the strangers are.
-- Keep or delete `_14` (P1 R2 first take, probably fine)?
+- `_02 _05 _08 _14` are set aside in `Recordings\_suppressed\` on pc-10 (Kaszti: "put them aside or use the good samples"); their spare `walk` passes are a second test set. Still on ep-laptop as they were.
+- Day 2 plan (EXP-007 Next): turns not blocks, 3+ strangers, socks/slippers round, real-noise round, 2–3 m passes, one long walk each.
 - Fix `_09`'s notes ("both in boots" on a socks round)? The labels are right.
 
 ## Open flags
