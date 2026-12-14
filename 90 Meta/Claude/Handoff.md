@@ -19,7 +19,7 @@ updated: 2026-12-14
 | --- | --- |
 | Kaszti | Say whether `_14` gets deleted too (`_20`, `_21` are deleted). Day 2 date on the same floor (about a week later); consent forms; strangers for `stranger-pass-v1` |
 | Viktor | Firmware twins of `footstep_v2` and `walk_v1` (vectors in `ml/tests/vectors/`); README pin map; review `firmware/rig-s3` |
-| Claude | **Retro first** (three corrections today). Day-1 scorer done on pc-10: [[EXP-007 Day-1 footprint on our floor]], code in `scratch/footprint/` (`footprint_id.py enrol` / `identify`), WAVs and outputs on the pc-10 data root `Desktop\EP_RezonatingProject\Recordings\` (`_suppressed\`, `_analysis\`). Next: write the three decision proposals in EXP-007 once Kaszti says so; score day 1 → day 2 with `footprint_id.py` unchanged |
+| Claude | **Retro first** (three corrections today). Footprint ID is live in the Lab (Locate page: *Who is walking*, *Check the claim*, *Enrol here* → Refit), code in `rezonating_ml.footprint` and `server/person.py`. The day-1 model was near 50/50 live on pc-10 (4 right, 4 unknown, 0 wrong of 10). Next on the ep-laptop: steady the case, enrol about 15 walks each on the spot (mixed paces), Refit, then score new walks with *Check the claim*; if confidence stays near 0.5, say so plainly and keep the claim to presence and pace. The ep-laptop has no day-1 model or WAVs unless they are copied (`%APPDATA%\rzlab\footprint.json`, `pace.json`; the Recordings folder) |
 
 ## Open questions
 - Day 2 date; who the strangers are.
