@@ -3,9 +3,10 @@
 
 Events (WebSocket, JSON):
 - ``locate`` (cached, part of the snapshot): the sides switch and counters.
-- ``locate_step``: one step, with the walk's cadence and pace (D-030). The pace limits come from ``pace.json``
-  next to ``locate.json`` (machine state, pseudonyms only; written by ``rezonating_ml.walk.fit_pace_model``). There is
-  no person model in the Lab yet, so ``walker`` is null and the pace uses the pooled normal cadence.
+- ``locate_step``: one step, with the walk's cadence and pace (D-030, D-032). The pace limits come from ``pace.json``
+  next to ``locate.json`` (machine state, pseudonyms only; written by ``python -m rezonating_ml.footprint enrol``).
+  ``walker`` is the walk vote so far when ``footprint.json`` is there (D-033, ``server/person.py``), else null.
+- ``locate_walker`` / ``locate_check``: who is walking, and the check-mode score (``server/person.py``).
 
 Display maths only (D-017). Every step window that holds a lost sample is skipped and counted (``skipped_gaps``). A
 window with a clipped sample is too (``skipped_clipped``): its loudness and its timing are wrong.
@@ -27,6 +28,7 @@ from rezonating_ml.walk import PaceModel, cadence_spm
 
 from ..core.locate import decide, measure, walk_side
 from ..link import codec
+from .person import PersonTracker
 
 PRE_S = 0.05  # step window before the onset frame
 POST_S = 0.15  # and after it (2026-11-26: 0.30 s took in the floor's ringing and blurred the timing)
@@ -168,6 +170,8 @@ class Locator:
         self.pace_error: str | None = None
         self._pace_mtime: float | None = None
         self._load_pace()
+        self.person = PersonTracker(mgr, state_path.parent if state_path is not None else None)
+        self._walk_no = 0
         self._lock = threading.Lock()
         self._ring: Any = None
         self._epoch = -1
@@ -254,8 +258,12 @@ class Locator:
                 "noise_rms": self._det.noise_rms if self._det else None,
                 "fs_hz": self._det.fs_hz if self._det else None,
                 "pace": self._pace_view(),
+                "person": self.person.view(),
                 "recent": list(self.recent),
             }
+
+    def publish_state(self) -> None:
+        self._publish_state()
 
     def _publish_state(self) -> None:
         v = self.view()
@@ -338,6 +346,7 @@ class Locator:
             self._walk_onsets.clear()
             self._walk_last = -(10**12)
             self._rest = None
+            self.person.reset_stream()
         det = self._det
         lo, data, valid = ring.read(self._cursor, ring.head)
         if lo > self._cursor:  # the ring moved on without us: restart the detector there
@@ -369,6 +378,9 @@ class Locator:
                 continue
             self._handle(onset, w[:, :2].astype(np.float64), fs)
         self._pending = keep
+        self.person.reload()
+        if self.person.tick(ring, fs, self.pace_model):
+            self._publish_state()  # a walk was scored in check mode
 
     def _tick_health(self, ring: Any, fs: float) -> None:
         now = time.monotonic()
@@ -387,13 +399,16 @@ class Locator:
         if onset - self._walk_last > WALK_GAP_S * fs:
             self._walk.clear()
             self._walk_onsets.clear()
+            self._walk_no += 1
         self._walk_last = onset
         self._walk.append(fix.side)
         self._walk_onsets.append(onset)
         self._load_pace()
         cadence = cadence_spm(np.asarray(self._walk_onsets, dtype=np.float64) / fs)
-        walker = None  # no person model in the Lab yet (D-029 needs two recorded days first)
-        pace = self.pace_model.pace(cadence, walker) if self.pace_model is not None else None
+        self.person.on_step(onset, self._walk_no)
+        walker = self.person.walker_of(self._walk_no)  # the walk vote so far (D-033); None without footprint.json
+        who = walker if walker not in (None, "unknown") else None
+        pace = self.pace_model.pace(cadence, who) if self.pace_model is not None else None
         ev = {
             "type": "locate_step",
             "id": self._next_id,

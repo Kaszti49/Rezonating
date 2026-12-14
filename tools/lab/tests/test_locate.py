@@ -529,3 +529,91 @@ def test_locate_api_with_the_room_simulator(tmp_path) -> None:
         assert (tmp_path / "rzlab" / "locate.json").is_file()
         assert c.post("/api/locate/clear").json()["recent"] == []
         c.post("/api/disconnect")
+
+
+# --------------------------------------------------------------------------------- person (D-033)
+
+
+def _model_file(path, intercept: float, threshold: float = 0.6) -> None:
+    """A footprint.json whose answer does not depend on the step: p(P2) = sigmoid(intercept)."""
+    path.write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "classes": ["P1", "P2"],
+                "mean": [0.0] * 40,
+                "scale": [1.0] * 40,
+                "coef": [[0.0] * 40],
+                "intercept": [intercept],
+                "unknown_threshold": threshold,
+                "info": {"steps": 10},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def _walk_then_quiet(loc: Locator, ring: SampleRing, n_steps: int, start: int = 0, seed: int = 6) -> int:
+    """Steps every 0.6 s after WARM_S of quiet, then 3 s of quiet so the walk ends. Returns the next sample index."""
+    n = int(FS * (WARM_S + 0.6 * n_steps + 3.5))
+    t = np.arange(n) / FS
+    x = 20.0 * np.random.default_rng(seed).standard_normal((n, 2))
+    for i in range(n_steps):
+        x += (5e4 * knock(t - WARM_S - i * 0.6))[:, None]
+    for i in range(0, n, 80):
+        ring.write(start + i, np.round(x[i : i + 80]).astype(np.int32))
+        loc.tick()
+    return start + n
+
+
+def test_person_model_names_the_walker_and_check_mode_scores_it(tmp_path) -> None:
+    _model_file(tmp_path / "footprint.json", intercept=-4.0)  # always P1, confidence 0.98
+    (tmp_path / "names.json").write_text('{"P1": "Walker One"}', encoding="utf-8")
+    ring = SampleRing(2, int(FS * 60))
+    mgr = FakeManager(ring)
+    loc = Locator(mgr, tmp_path / "locate.json")
+    v = loc.view()["person"]
+    assert v["model"]["loaded"] and v["model"]["classes"] == ["P1", "P2"] and v["names"] == {"P1": "Walker One"}
+    loc.person.set_truth("P1", "normal")
+    _walk_then_quiet(loc, ring, 4)
+    walkers = [e for e in mgr.events if e["type"] == "locate_walker"]
+    assert len(walkers) >= 3 and walkers[-1]["walker"] == "P1"
+    assert walkers[-1]["confidence"] == pytest.approx(0.982, abs=0.01)
+    steps = [e for e in mgr.events if e["type"] == "locate_step"]
+    assert steps[-1]["walker"] == "P1"  # the vote so far rides on the later steps
+    checks = [e for e in mgr.events if e["type"] == "locate_check"]
+    assert len(checks) == 1 and checks[0]["outcome"] == "right"
+    tally = loc.view()["person"]["check"]["tally"]
+    assert tally["right"] == 1 and tally["by_person"]["P1"]["right"] == 1
+    lines = (tmp_path / "footprint_check.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 1 and json.loads(lines[0])["truth"] == {"person": "P1", "pace": "normal"}
+    json.dumps(mgr.events)
+    loc.person.reset_check()
+    assert loc.view()["person"]["check"]["tally"]["right"] == 0
+
+
+def test_an_unsure_walk_is_unknown_which_is_right_for_a_stranger(tmp_path) -> None:
+    _model_file(tmp_path / "footprint.json", intercept=0.0)  # 0.5 / 0.5: below the 0.6 threshold
+    ring = SampleRing(2, int(FS * 60))
+    mgr = FakeManager(ring)
+    loc = Locator(mgr, tmp_path / "locate.json")
+    loc.person.set_truth("stranger", None)
+    nxt = _walk_then_quiet(loc, ring, 4)
+    loc.person.set_truth("P2", None)
+    _walk_then_quiet(loc, ring, 4, start=nxt, seed=7)
+    checks = [e for e in mgr.events if e["type"] == "locate_check"]
+    assert [c["walker"] for c in checks] == ["unknown", "unknown"]
+    assert [c["outcome"] for c in checks] == ["right", "unknown"]
+
+
+def test_no_model_no_walker_and_no_check(tmp_path) -> None:
+    ring = SampleRing(2, int(FS * 60))
+    mgr = FakeManager(ring)
+    loc = Locator(mgr, tmp_path / "locate.json")
+    loc.person.set_truth("P1", None)
+    _walk_then_quiet(loc, ring, 3)
+    assert not [e for e in mgr.events if e["type"] in ("locate_walker", "locate_check")]
+    assert loc.view()["person"]["model"]["loaded"] is False
+    (tmp_path / "footprint.json").write_text("{broken", encoding="utf-8")
+    loc.person.reload()
+    assert "footprint.json" in loc.view()["person"]["model"]["error"]

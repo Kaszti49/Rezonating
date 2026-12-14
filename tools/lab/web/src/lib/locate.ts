@@ -28,7 +28,68 @@ export interface LocateState {
   fs_hz: number | null;
   /** The pace limits (pace.json next to locate.json, D-030). */
   pace?: { calibrated: boolean; people: string[]; error: string | null };
+  /** The person model (footprint.json, D-033) and check mode. */
+  person?: PersonView;
   recent?: LocateStep[];
+}
+
+/** Who is walking: the walk vote so far, after each fingerprinted step (`locate_walker`). */
+export interface LocateWalker {
+  type: 'locate_walker';
+  index: number;
+  walk: number;
+  /** A pseudonym, "unknown" (below the confidence threshold), or null without a scored step. */
+  walker: string | null;
+  confidence: number | null;
+  /** Mean step probability per enrolled walker over the walk. */
+  p: Record<string, number>;
+  /** The last step's probabilities, in the model's class order. */
+  step_p: number[] | null;
+  steps: number;
+  scored_steps: number;
+  cadence_spm: number | null;
+  pace: Pace | null;
+}
+
+export type CheckOutcome = 'right' | 'unknown' | 'wrong' | 'too_short';
+
+/** One walk scored in check mode (`locate_check`, and `person.check.walks`). */
+export interface LocateCheckRow extends Omit<LocateWalker, 'type' | 'index' | 'step_p'> {
+  type?: 'locate_check';
+  t: string;
+  truth: { person: string | null; pace: Pace | null };
+  outcome: CheckOutcome;
+  pace_right: boolean | null;
+}
+
+export interface CheckTally {
+  right: number;
+  unknown: number;
+  wrong: number;
+  too_short: number;
+  pace_right: number;
+  pace_n: number;
+  by_person: Record<string, { right: number; unknown: number; wrong: number }>;
+}
+
+export interface PersonView {
+  model: { loaded: boolean; classes: string[]; unknown_threshold: number | null; steps: number | null; error: string | null };
+  /** names.json on this machine (pseudonym -> name); never stored anywhere else. */
+  names: Record<string, string>;
+  current: LocateWalker | null;
+  skipped: number;
+  check: { truth: { person: string | null; pace: Pace | null }; tally: CheckTally; walks: LocateCheckRow[] };
+}
+
+export const STRANGER = 'stranger';
+
+/** A pseudonym as a person reads it: the local name when names.json has one, "P1 (name)" style otherwise plain. */
+export function personWord(p: string | null | undefined, names: Record<string, string> | undefined): string {
+  if (p == null) return '–';
+  if (p === 'unknown') return 'Unknown walker';
+  if (p === STRANGER) return 'Stranger';
+  const n = names?.[p];
+  return n ? `${n} (${p})` : p;
 }
 
 export interface LocateStep {
@@ -69,7 +130,7 @@ export const REASON_TEXT: Record<LocateStep['reason'], string> = {
 export type Pace = 'slow' | 'normal' | 'fast';
 export const PACE_WORD: Record<Pace, string> = { slow: 'slow walk', normal: 'normal walk', fast: 'fast walk' };
 
-/** Who walked and how fast, for example "P1 · fast walk (131 steps/min)". Pseudonyms only: no names in the Lab yet. */
+/** Who walked and how fast, for example "P1 · fast walk (131 steps/min)", from the step event. */
 export function walkerPace(s: LocateStep | null, calibrated: boolean): string {
   if (!s) return '';
   const who = s.walker == null ? 'Walker not known yet' : s.walker === 'unknown' ? 'Unknown walker' : s.walker;
@@ -103,4 +164,8 @@ export const locateApi = {
   swap: (swap_sides: boolean) => request<LocateState>('POST', '/api/locate/settings', { swap_sides }),
   saveBaseline: () => request<LocateState>('POST', '/api/locate/baseline', {}),
   clear: () => request<LocateState>('POST', '/api/locate/clear', {}),
+  /** Check mode: who walks now (a pseudonym or "stranger"; null stops checking) and, optionally, the pace. */
+  setTruth: (person: string | null, pace: Pace | null) =>
+    request<LocateState>('POST', '/api/locate/check', { person, pace }),
+  resetCheck: () => request<LocateState>('POST', '/api/locate/check/reset', {}),
 };

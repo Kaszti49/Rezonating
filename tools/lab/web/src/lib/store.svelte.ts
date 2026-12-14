@@ -18,7 +18,7 @@ import type {
   UnitName,
 } from './types';
 import type { RigCheckView } from './rigcheck';
-import type { LocateState, LocateStep } from './locate';
+import type { LocateCheckRow, LocateState, LocateStep, LocateWalker } from './locate';
 
 const MAX_LOCATE_STEPS = 60;
 
@@ -143,6 +143,10 @@ class AppState {
   locate = $state.raw<LocateState | null>(null);
   /** Located steps, newest last (`locate_step` events; the Locate page seeds it from GET /api/locate). */
   locateSteps = $state.raw<LocateStep[]>([]);
+  /** Who is walking now (`locate_walker`, D-033); null before the first fingerprinted step. */
+  locateWalker = $state.raw<LocateWalker | null>(null);
+  /** The newest scored walk in check mode (`locate_check`). */
+  locateCheck = $state.raw<LocateCheckRow | null>(null);
   /** `performance.now()` when `runner` arrived: the countdown is shown relative to it (no browser wall clock). */
   runnerAt = 0;
   /** True while this page asked for the stop: the result is then shown from the stop answer, not as a surprise. */
@@ -340,6 +344,12 @@ class AppState {
         break;
       case 'locate':
         this.locate = m as LocateState;
+        break;
+      case 'locate_walker':
+        this.locateWalker = m as LocateWalker;
+        break;
+      case 'locate_check':
+        this.locateCheck = m as LocateCheckRow;
         break;
       case 'locate_step': {
         const s = m as LocateStep;

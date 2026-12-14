@@ -1415,10 +1415,27 @@ located either: `skipped_clipped`.
   reason: "first"|"louder"|"same", walk_side (majority of the walk's last 3 steps), walk_steps, tau_s (arrival ch1 - ch0;
   positive: ch0 first), lead_s (how much earlier the side's geophone heard it; 0 unless reason is "first"), cc (-1..1;
   negative = channels in anti-phase), amp: [ch0, ch1] (band rms, codes), ratio (ch0 / ch1), agree}`.
-  Walk outputs (D-030): `walk_cadence_spm` (steps per minute from the median time between the walk's last 16 steps;
-  null below 3 steps), `walk_pace` (`"slow"|"normal"|"fast"`, null without a cadence or without `pace.json`), `walker`
-  (the pseudonym the walk vote named, or `"unknown"`; null for now: the Lab has no person model before two recorded days,
-  D-029). The pace uses the walker's own normal cadence, else the pooled one; rule and limits: `rezonating_ml.walk`.
+  Walk outputs (D-030, D-032): `walk_cadence_spm` (steps per minute from the two shortest intervals of at least
+  0.35 s among the walk's last 16 steps; null below 3 steps), `walk_pace` (`"slow"|"normal"|"fast"`, null without a
+  cadence or without `pace.json`), `walker` (the walk vote so far over the steps already fingerprinted: a pseudonym or
+  `"unknown"`; null without `footprint.json` or before the first fingerprinted step, D-033). The pace uses the named
+  walker's own normal cadence, else the pooled one; rule and limits: `rezonating_ml.walk`.
+- `locate_walker` (D-033): `{type, index (the step's onset), walk (walk number), walker (pseudonym | "unknown" | null),
+  confidence (mean probability of the named walker over the walk), p: {pseudonym: mean step probability}, step_p (this
+  step's probabilities in the model's class order), steps (steps Locate found in the walk), scored_steps (steps
+  fingerprinted), cadence_spm, pace}`. Sent about 0.65 s after each step: the raw samples from 1 s before the onset to
+  0.65 s after go through the footstep-id pack's dsp, then `rezonating_ml.footprint` anchors the step (D-031),
+  fingerprints it and applies the model. A step whose raw span holds a lost sample is not fingerprinted
+  (`person.skipped`); Locate's clipped steps never reach it.
+- `locate_check`: one walk scored in check mode: the `locate_walker` fields (without `type`, `index`, `step_p`) plus
+  `t` (local time), `truth: {person, pace}`, `outcome` (`"right"|"unknown"|"wrong"|"too_short"`), `pace_right` (null
+  without a pace in the truth or the answer). A walk is scored 2 s after its last step against the truth set at that
+  moment; a stranger is right when the answer is `"unknown"`; fewer than 2 fingerprinted steps is `too_short` (not
+  counted). Each row is also appended to `footprint_check.jsonl` next to the model.
+
+The `locate` view also carries `person`: `{model: {loaded, classes, unknown_threshold, steps, error}, names (from
+`names.json`), current (the newest `locate_walker`), skipped, check: {truth: {person, pace}, tally: {right, unknown,
+wrong, too_short, pace_right, pace_n, by_person: {person: {right, unknown, wrong}}}, walks (the last 40 scored)}}`.
 
 ### REST
 
@@ -1428,9 +1445,13 @@ located either: `skipped_clipped`.
 | `POST /api/locate/settings` | `{swap_sides: bool}` | the view |
 | `POST /api/locate/baseline` | | the view; today's rest and quiet levels are kept as the good ones. `409 no_signal` before any data |
 | `POST /api/locate/clear` | | the view with an empty `recent` |
+| `POST /api/locate/check` | `{person: "P1"… \| "stranger" \| null, pace: "slow"\|"normal"\|"fast"\|null}` | the view; who walks now (null stops checking). `422 bad_person` for anything else |
+| `POST /api/locate/check/reset` | | the view with an empty check score |
 
-The pace limits are read from `pace.json` next to `locate.json` when it changes (`rezonating_ml.walk.PaceModel`, written
-by the pace fit after a labelled recording; pseudonyms only). `swap_sides` and the baseline are kept in `locate.json` next to the Lab's `config.toml` (`%APPDATA%
+The pace limits are read from `pace.json` next to `locate.json` when it changes (`rezonating_ml.walk.PaceModel`), the
+person model from `footprint.json` (`rezonating_ml.footprint.FootprintModel`); both are written by
+`python -m rezonating_ml.footprint enrol --data-root <recordings> --out-dir <state folder>` (pseudonyms only). An optional
+`names.json` (`{"P1": "a name"}`, written by a person on that machine) only changes what the page shows. `swap_sides` and the baseline are kept in `locate.json` next to the Lab's `config.toml` (`%APPDATA%
 zlab\` on Windows).
 
 ## 16. Home

@@ -11,18 +11,27 @@ from rezonating_ml import walk as W
 from rezonating_ml.vectors import default_vector_dir
 
 
-def test_cadence_from_the_median_interval():
+def test_cadence_from_the_two_shortest_intervals():
     assert W.cadence_spm([0.0, 0.5, 1.0, 1.5]) == pytest.approx(120.0)
-    # one missed step (a 1.0 s gap) does not move the median
+    # one missed step (a 1.0 s gap) is never chosen
     assert W.cadence_spm([0.0, 0.5, 1.0, 2.0, 2.5, 3.0]) == pytest.approx(120.0)
-    # order does not matter; an even interval count takes the mean of the two middle ones
-    assert W.cadence_spm([3.3, 1.0, 2.1, 1.5, 4.0]) == pytest.approx(60.0 / ((0.6 + 0.7) / 2))
+    # order does not matter; the mean of the two shortest intervals
+    assert W.cadence_spm([3.3, 1.0, 2.1, 1.5, 4.0]) == pytest.approx(60.0 / ((0.5 + 0.6) / 2))
 
 
-def test_cadence_needs_three_steps_and_a_positive_interval():
+def test_cadence_ignores_double_hits_and_the_stopping_step():
+    # 0.7 s steps, a 0.3 s double hit, and a slow last step of 1.13 s (D-032)
+    assert W.cadence_spm([0.0, 0.7, 1.0, 1.72, 2.85]) == pytest.approx(60.0 / ((0.7 + 0.72) / 2))
+    # the median of D-030 would have said 60 / 0.71 only by luck; with two stopping steps it drifts, this does not
+    assert W.cadence_spm([0.0, 0.7, 1.4, 2.5, 3.6]) == pytest.approx(60.0 / 0.7)
+    assert W.cadence_spm([0.0, 0.35, 1.0]) == pytest.approx(60.0 / ((0.35 + 0.65) / 2))  # 0.35 s is kept
+
+
+def test_cadence_needs_three_steps_and_an_interval_of_at_least_035_s():
     assert W.cadence_spm([]) is None
     assert W.cadence_spm([0.0, 0.5]) is None
-    assert W.cadence_spm([1.0, 1.0, 1.0, 2.0]) is None
+    assert W.cadence_spm([0.0, 0.2, 0.4, 0.6]) is None  # only double hits
+    assert W.cadence_spm([1.0, 1.0, 1.0, 2.0]) == pytest.approx(60.0)  # zero intervals dropped
 
 
 def test_pace_limits_are_strict():

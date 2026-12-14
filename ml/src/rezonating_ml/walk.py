@@ -1,15 +1,16 @@
-"""Walk-level outputs of ``footstep-id``: the pace (D-030) and who walked, with ``unknown`` (D-029).
+"""Walk-level outputs of ``footstep-id``: the pace (D-030, cadence D-032) and who walked, with ``unknown`` (D-029).
 
 A *walk* is one pass past the device: a run of steps with no gap longer than :data:`WALK_GAP_S`.
 Per step the classifier gives one score per enrolled walker; the walk's answer comes from all its steps.
 
-Exact definitions (the firmware twin must match; vectors in ``ml/tests/vectors/walk_v1.json``)::
+Exact definitions (the firmware twin must match; vectors in ``ml/tests/vectors/walk_v2.json``)::
 
-    Cadence (steps per minute) of a walk with step times t[0..n-1] in seconds:
+    Cadence (steps per minute) of a walk with step times t[0..n-1] in seconds (D-032):
         n < 3                      -> no cadence (None / null)
         sort t ascending; d[i] = t[i+1] - t[i] (n - 1 intervals)
-        m = median of d (odd count: the middle value; even count: mean of the two middle values)
-        m <= 0                     -> no cadence
+        keep the d[i] >= 0.35 s (shorter ones are double hits: heel and toe, a scuff)
+        none kept                  -> no cadence
+        m = mean of the two smallest kept intervals (the one, if only one is kept)
         cadence = 60 / m
     Pace from a cadence c and the walker's limits (slow_below_spm, fast_above_spm):
         c is None                  -> no pace
@@ -71,26 +72,29 @@ __all__ = [
 ]
 
 CADENCE_MIN_STEPS = 3  # D-030: fewer steps give no cadence
+MIN_INTERVAL_S = 0.35  # D-032: shorter intervals are double hits, not steps
 WALK_GAP_S = 2.0  # steps closer than this belong to one walk (the Lab's Locate page uses the same)
 PACES = ("slow", "normal", "fast")
 UNKNOWN = "unknown"
 POOLED = "*"  # the key of everyone's pooled normal cadence
-VECTOR_FILE = "walk_v1.json"
+VECTOR_FILE = "walk_v2.json"  # walk_v1.json: the median cadence of D-030, kept for the firmware twin in progress
 VECTOR_TOL_REL = 1e-6
 
 
 def cadence_spm(step_times_s: Sequence[float] | np.ndarray) -> float | None:
-    """Steps per minute from the median time between consecutive steps; ``None`` below 3 steps.
+    """Steps per minute from the two shortest intervals of at least 0.35 s (D-032); ``None`` below 3 steps.
 
-    step_times_s: (n_steps,), seconds, any order.
+    The stopping step at the end of a walk and a missed step only make intervals longer, so they are never used;
+    double hits (< 0.35 s) are dropped. step_times_s: (n_steps,), seconds, any order.
     """
     t = np.sort(np.asarray(step_times_s, dtype=np.float64).ravel())
     if t.size < CADENCE_MIN_STEPS:
         return None
-    m = float(np.median(np.diff(t)))
-    if not m > 0:
+    d = np.diff(t)
+    d = np.sort(d[d >= MIN_INTERVAL_S])
+    if d.size == 0:
         return None
-    return 60.0 / m
+    return 60.0 / float(d[:2].mean())
 
 
 def pace_of(cadence: float | None, slow_below_spm: float, fast_above_spm: float) -> str | None:
@@ -248,7 +252,10 @@ def build_walk_vectors() -> dict[str, Any]:
         ("two steps: too few", [0.0, 0.55]),
         ("three steps", [10.0, 10.5, 11.1]),
         ("even interval count, unsorted", [3.3, 1.0, 2.1, 1.5, 4.0]),
-        ("same time twice (median 0)", [1.0, 1.0, 1.0, 2.0]),
+        ("same time twice (zero intervals dropped)", [1.0, 1.0, 1.0, 2.0]),
+        ("only double hits", [0.0, 0.2, 0.4, 0.6]),
+        ("double hit and stopping step", [0.0, 0.7, 1.0, 1.72, 2.85]),
+        ("exactly 0.35 s kept", [0.0, 0.35, 1.0]),
         ("slow walk 0.75 s", [0.0, 0.75, 1.5, 2.25, 3.0, 3.75]),
         ("fast walk 0.42 s", [0.0, 0.42, 0.84, 1.26, 1.68]),
         ("one missed step (long interval)", [0.0, 0.55, 1.1, 2.2, 2.75, 3.3]),
@@ -280,8 +287,8 @@ def build_walk_vectors() -> dict[str, Any]:
         p1 = rng.uniform(0.0, 1.0, n)
         vote_cases.append((f"random walk {i}", [[float(a), float(1.0 - a)] for a in p1], 0.52))
     return {
-        "name": "walk_v1",
-        "decisions": ["D-029", "D-030"],
+        "name": "walk_v2",
+        "decisions": ["D-029", "D-030", "D-032"],
         "description": (__doc__ or "").split("Exact definitions", 1)[1].split("The Python reference", 1)[0].strip(),
         "generator": "python -m rezonating_ml.walk --write",
         "tolerance": {"rel": VECTOR_TOL_REL, "note": "numbers: |got - expected| <= rel * max(|expected|, 1)"},
@@ -359,7 +366,9 @@ def check_walk_vectors(vec_dir: Path) -> list[str]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m rezonating_ml.walk", description="walk_v1 test vectors (D-029, D-030)")
+    ap = argparse.ArgumentParser(
+        prog="python -m rezonating_ml.walk", description="walk_v2 test vectors (D-029, D-030, D-032)"
+    )
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true", help=f"regenerate {VECTOR_FILE}")
     mode.add_argument("--check", action="store_true", help=f"compare the current code with {VECTOR_FILE}")
@@ -377,7 +386,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     problems = check_walk_vectors(vec_dir)
     for p in problems:
         print(p, file=sys.stderr)
-    print("walk_v1 vectors OK" if not problems else f"{len(problems)} problem(s)")
+    print("walk_v2 vectors OK" if not problems else f"{len(problems)} problem(s)")
     return 1 if problems else 0
 
 

@@ -1,16 +1,38 @@
 <script lang="ts">
   // Locate: which side did a step come from? First, else much louder, else front/back/far. WEB_API.md section 15.
   import { app } from '../lib/store.svelte';
-  import { locateApi, REASON_TEXT, SIDE_WORD, walkerPace } from '../lib/locate';
+  import { locateApi, PACE_WORD, personWord, REASON_TEXT, SIDE_WORD, STRANGER, walkerPace } from '../lib/locate';
+  import type { CheckOutcome, Pace } from '../lib/locate';
   import LocateRadar from './LocateRadar.svelte';
 
   let ripples = $state(true);
+
 
   const st = $derived(app.locate);
   const steps = $derived(app.locateSteps);
   const last = $derived(steps.length ? steps[steps.length - 1] : null);
   const connected = $derived(app.connection?.state === 'connected');
   const h = $derived(st?.health ?? null);
+
+  const person = $derived(st?.person ?? null);
+  const names = $derived(person?.names ?? {});
+  const who = $derived(app.locateWalker ?? person?.current ?? null);
+  const classes = $derived(person?.model.classes ?? []);
+  const truth = $derived(person?.check.truth ?? { person: null, pace: null });
+  const tally = $derived(person?.check.tally ?? null);
+  const answered = $derived(tally ? tally.right + tally.unknown + tally.wrong : 0);
+  const checkedWalks = $derived([...(person?.check.walks ?? [])].reverse().slice(0, 12));
+  const OUTCOME_MARK: Record<CheckOutcome, string> = { right: '✓', unknown: '?', wrong: '✗', too_short: '·' };
+
+  function pct(n: number, d: number): string {
+    return d ? `${Math.round((100 * n) / d)} %` : '–';
+  }
+  async function setTruth(p: string | null, pace: Pace | null): Promise<void> {
+    await app.run('locate', async () => (app.locate = await locateApi.setTruth(p, pace)));
+  }
+  async function resetCheck(): Promise<void> {
+    await app.run('locate', async () => (app.locate = await locateApi.resetCheck()));
+  }
 
   async function swapSides(): Promise<void> {
     await app.run('locate', async () => (app.locate = await locateApi.swap(!(st?.swap_sides ?? false))));
@@ -36,6 +58,75 @@
   </div>
 
   <aside class="side">
+    <div class="card who">
+      <header><h2>Who is walking</h2></header>
+      {#if !person?.model.loaded}
+        <p class="small muted">
+          No person model. Enrol on this PC:<br /><code>python -m rezonating_ml.footprint enrol --data-root &lt;Recordings&gt; --out-dir %APPDATA%\rzlab</code>
+        </p>
+        {#if person?.model.error}<p class="small note">{person.model.error}</p>{/if}
+      {:else if who && who.walker}
+        <div class="whoword" class:unk={who.walker === 'unknown'}>{personWord(who.walker, names)}</div>
+        <p class="small center">
+          confidence {who.confidence != null ? who.confidence.toFixed(2) : '–'} (unknown below {person.model.unknown_threshold?.toFixed(2)})
+          · {who.pace ? PACE_WORD[who.pace] : 'pace after 3 steps'}{who.cadence_spm ? ` (${Math.round(who.cadence_spm)} steps/min)` : ''}
+        </p>
+        {#if classes.length === 2}
+          {@const p0 = who.p[classes[0]] ?? 0.5}
+          <div class="pbar" title="mean step probability over the walk">
+            <span style="width: {100 * p0}%">{personWord(classes[0], names)} {Math.round(100 * p0)} %</span>
+            <span style="width: {100 * (1 - p0)}%">{Math.round(100 * (1 - p0))} % {personWord(classes[1], names)}</span>
+          </div>
+        {/if}
+        <p class="small muted">{who.scored_steps} of {who.steps} steps fingerprinted in this walk</p>
+      {:else}
+        <p class="small muted">Waiting for a walk… (the answer comes 0.65 s after each step)</p>
+      {/if}
+    </div>
+
+    {#if person?.model.loaded}
+      <div class="card">
+        <header><h2>Check the claim</h2></header>
+        <p class="small muted">Say who walks next, then walk past. Each walk is scored 2 s after its last step.</p>
+        <div class="row">
+          {#each classes as c (c)}
+            <button class:on={truth.person === c} onclick={() => setTruth(c, truth.pace)}>{personWord(c, names)}</button>
+          {/each}
+          <button class:on={truth.person === STRANGER} onclick={() => setTruth(STRANGER, truth.pace)}>Stranger</button>
+          <button class:on={truth.person === null} onclick={() => setTruth(null, null)}>Off</button>
+        </div>
+        <div class="row">
+          {#each ['slow', 'normal', 'fast'] as const as q (q)}
+            <button class:on={truth.pace === q} disabled={truth.person === null} onclick={() => setTruth(truth.person, truth.pace === q ? null : q)}>{q}</button>
+          {/each}
+        </div>
+        {#if tally}
+          <div class="counts">
+            <div><b>{tally.right}</b><span><i class="ok"></i>right {pct(tally.right, answered)}</span></div>
+            <div><b>{tally.unknown}</b><span><i class="n"></i>unknown {pct(tally.unknown, answered)}</span></div>
+            <div><b>{tally.wrong}</b><span><i class="bad"></i>wrong {pct(tally.wrong, answered)}</span></div>
+          </div>
+          <p class="small">
+            Right among answered: <b>{pct(tally.right, tally.right + tally.wrong)}</b> · pace right {pct(tally.pace_right, tally.pace_n)} of {tally.pace_n}
+            · too short {tally.too_short}
+          </p>
+          {#each Object.entries(tally.by_person) as [p, t] (p)}
+            <p class="small">{personWord(p, names)}: {t.right} right, {t.unknown} unknown, {t.wrong} wrong</p>
+          {/each}
+          <ul class="walks">
+            {#each checkedWalks as w (w.t + w.walk)}
+              <li class={w.outcome}>
+                <b>{OUTCOME_MARK[w.outcome]}</b> {w.t.slice(11)} · {personWord(w.truth.person, names)} → {personWord(w.walker, names)}
+                {w.confidence != null ? `(${w.confidence.toFixed(2)})` : ''} · {w.pace ?? '–'}{w.pace_right === false ? ' ✗' : ''} · {w.scored_steps} steps
+              </li>
+            {/each}
+          </ul>
+          <div class="row"><button onclick={resetCheck}>Reset score</button></div>
+          <p class="small muted">Every scored walk is also written to footprint_check.jsonl next to the model.</p>
+        {/if}
+      </div>
+    {/if}
+
     <div class="card">
       <div class="sideword" class:l={last?.side === 'left'} class:r={last?.side === 'right'}>{last ? SIDE_WORD[last.side] : '–'}</div>
       {#if last}
@@ -204,6 +295,73 @@
   }
   i.n {
     background: var(--side-none);
+  }
+  i.ok {
+    background: var(--ok, #3a9d5d);
+  }
+  i.bad {
+    background: var(--bad, #c8463a);
+  }
+  .whoword {
+    font-size: 30px;
+    font-weight: 800;
+    text-align: center;
+    margin: 6px 0 4px;
+  }
+  .whoword.unk {
+    color: var(--muted);
+  }
+  .center {
+    text-align: center;
+  }
+  .pbar {
+    display: flex;
+    height: 22px;
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: 11.5px;
+    margin: 6px 0 2px;
+  }
+  .pbar span {
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    color: #fff;
+  }
+  .pbar span:first-child {
+    background: var(--side-left);
+  }
+  .pbar span:last-child {
+    background: var(--side-right);
+    justify-content: flex-end;
+  }
+  button.on {
+    outline: 2px solid var(--accent, #4a7bd0);
+    font-weight: 650;
+  }
+  .walks {
+    list-style: none;
+    padding: 0;
+    margin: 6px 0;
+    font-size: 12px;
+    max-height: 190px;
+    overflow: auto;
+  }
+  .walks li.right b {
+    color: var(--ok, #3a9d5d);
+  }
+  .walks li.wrong b {
+    color: var(--bad, #c8463a);
+  }
+  .walks li.unknown b,
+  .walks li.too_short b {
+    color: var(--muted);
+  }
+  code {
+    font-size: 11px;
+    word-break: break-all;
   }
   @media (max-width: 900px) {
     .locate {
