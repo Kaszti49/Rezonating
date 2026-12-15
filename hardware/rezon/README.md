@@ -3,8 +3,7 @@
 Rezon is one product of the Rezonating brand: a round device that stands on the floor, stays plugged in, detects
 falls and recognises who is walking, from **one** SM-24 geophone. This file says what is on its board and why. The
 KiCad project is in `kicad/`. Status (2026-12-15): **schematic and layout done and clean in KiCad's checks; nothing
-ordered.** Viktor approved schematic revision A. Revision B adds D11 and R9, changes C13, and adds the layout: these
-still need Viktor's review.
+ordered.** Viktor approved schematic revision A, then revision B with the layout (reported by Kaszti, 2026-12-15).
 
 Decisions behind it: D-034 (one geophone, no localization) and D-035 (parts), both proposed.
 
@@ -76,6 +75,8 @@ GPIO 0, 3, 45 and 46 set the boot mode, so nothing drives them (GPIO 0 has a pul
 | `rezon-schematic-revB.pdf` | The schematic as a PDF, for reading without KiCad. `revA` is the version Viktor approved |
 | `3d/rezon-revB.step`, `.glb` | The 3D model, geophone included. The `.glb` is not in git (11 MB); export it again from KiCad |
 | `3d/*.step` (other files) | Simple bodies for parts KiCad has no model for |
+| `rezon-revB-muszaki-leiras-hu.pdf` | Technical description for technicians, in Hungarian. Its cover predates Viktor's approval of revision B |
+| `blender/` | Concept model of the finished product (case, board, geophone, cables) with labelled renders. The case is a concept, not a checked design. `build_rezon_concept.py` rebuilds it; its top comment says how |
 | `pins_expected.csv` | What each pin must connect to |
 | `scripts/check_netlist.py` | Compares the schematic with that table |
 | `scripts/build_schematic.py` | Draws the schematic |
