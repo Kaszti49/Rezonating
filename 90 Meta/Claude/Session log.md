@@ -264,3 +264,18 @@ Append-only. Newest at the bottom. One entry per Claude session.
 - **Decided with the team:** Kaszti: walkers in blocks, not turns; P1 at ×4, ×2 for fast; retake P1 R2 and R7; delete `_20` and `_21`; earlier P2 retakes and kept clipping as noted in the session file.
 - **Left open:** `_20` and `_21` still on disk (deleting a WAV is blocked for Claude; F-261214-893b); `_14` (probably fine) kept as not used; `_09`'s notes say boots for a socks round; corrections F-261214-63e8, -323b, -87d1 → retro due.
 - **Next session should:** run the retro first, then the pilot scorer on day 1 (steps on both channels, `footstep_v2` sanity, cadence → `fit_pace_model` → `pace.json`, in-sample) and an EXP note; plan day 2 on the same floor.
+
+## 2026-12-15 (pc-10, work day, person ID progress)
+- **Did:** logged Kaszti's live result (over 85 %, P1 and P2 in turns, about 10 minutes of training each) as [[EXP-008 Enrolled on the spot, taking turns]], marked as reported because the score log is on the ep-laptop. Ran the day-1 recordings again for [[EXP-009 More walks or more variety]]: learning curve, training mix, one geophone against two. Updated the [[footstep-id]] note (stage `design` → `model`, results table), Roadmap, recording work note, daily note, Handoff.
+- **Playbooks:** vault-conventions, ml-training. No verify: only `scratch/` and vault changed. First run of the script was stopped after 10 minutes (it refitted the model for every test walk), fixed, then under a minute.
+- **Then:** Kaszti confirmed the final goal (any floor, five people walking at once, one geophone). Wrote [[D-036 Footstep-id works on any floor and in a crowd of five]], simulated the crowd ([[EXP-010 Known walker in a simulated crowd]]), noted the closest paper ([[Concurrent walkers paper]], abstract only), updated Charter, Roadmap, Master plan and pack note.
+- **Decided with the team:** the final goal above (confirmed by Kaszti in chat; D-036 waits for acceptance in Obsidian).
+- **Left open:** D-036's questions (training walk on a new floor, accuracy, Year 1 or later); EXP-008's counts; day 2 date; D-034 and D-035 acceptance; the retro.
+- **Next session should:** get the ep-laptop files, fill in EXP-008, score the unchanged model on day 2 before any refit, and record 3 or more other people alone.
+
+## 2026-12-15 (pc-10, work day, Rezon board and wrap-up)
+- **Did:** the Rezon board from parts list to layout ([[Design the Rezon board]]): specification and pin table, schematic revision A, a check against published rules (JLCPCB, Espressif, TI, USB, EU), revision B (D11, R9, C13), the round 34.5 mm layout, the 3D model. Two documents for the team (links in the work note). Vision notes and `CLAUDE.md` updated; `kicad` server added to `.mcp.json`. Then merged the two ep-laptop commits and wrapped up with Bence.
+- **Playbooks:** research, writing, vault-conventions, verify (ERC 0, netlist 239 of 239 pins equal, DRC 0 errors and 2 explained warnings, 0 open connections; L0 gate pass), wrap-up. No new flags from the board work.
+- **Decided with the team:** Kaszti: Rezon is one geophone, fall + person ID, no localization; ESP32-S3-MINI-1-N8; geophone under the board on a plug; light ring, "I'm OK" button, notification and call over Wi-Fi; KiCad server in write mode. Viktor approved schematic revision A (reported by Kaszti). Commit and push: Kaszti's request, passed on by Bence.
+- **Left open:** Viktor's review of revision B and the layout; assembly panel, stock and prices, order files, case; D-034, D-035 and D-036 acceptance; EXP-008's counts and how they fit the ep-laptop note; the retro.
+- **Next session should:** ask Kaszti about EXP-008, run the retro, then work in Viktor's review.

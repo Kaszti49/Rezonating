@@ -10,7 +10,7 @@ repo_path: packs/fall/pack.json
 ---
 # fall
 
-**Detects:** A person falling, with nobody wearing anything.
+**Detects:** A person falling, told apart from a dropped object, with nobody wearing anything and one geophone.
 
 ```dataviewjs
 await dv.view("90 Meta/Views/rz", {section: "packCard"})

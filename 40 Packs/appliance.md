@@ -16,6 +16,8 @@ repo_path: packs/appliance/pack.json
 await dv.view("90 Meta/Views/rz", {section: "packCard"})
 ```
 
+**Parked since 2026-12-15:** not part of Rezon; may become a separate product ([[D-034 Rezon is one product with one geophone]], proposed).
+
 ## Method
 Learn a baseline spectrum per machine state, flag drift beyond a threshold.
 

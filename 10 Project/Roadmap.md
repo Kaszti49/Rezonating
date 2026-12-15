@@ -9,7 +9,6 @@ milestones:
   - {name: "OTIO (Veszprém)", date: 2026-11-30, kind: deadline}
   - {name: "Footstep ID on own floor", date: 2027-03-02, kind: gate}
   - {name: "Fall pack on the node", date: 2027-04-06, kind: gate}
-  - {name: "Appliance working", date: 2027-04-06, kind: gate}
 ---
 # Roadmap
 
@@ -27,6 +26,12 @@ We work on **Monday and Tuesday** only, so every date falls on one of those days
 
 **2026-12-07: two known walkers, everyone else unknown, and the pace** ([[D-029 Footstep-id knows Kaszti and Viktor, others are unknown]] and [[D-030 Footstep-id tells the walking pace]], both proposed). Kaszti: the device has to recognise him and Viktor and call everyone else `unknown`, ≥ 85 % per walk for both, one walker at a time; and show the pace (slow, normal, fast) with the name. The first goal is no longer "1 of 3 people". The footstep-id gate date is unchanged.
 
+**2026-12-15: Rezon is one product with one geophone** ([[D-034 Rezon is one product with one geophone]], proposed). Kaszti: fall detection and person ID only, no localization, always plugged in. The side of a step (D-027) is dropped, and the appliance pack is parked and has no date any more. The own board is now the round Rezon board ([[D-035 Rezon board parts]], proposed; [[Design the Rezon board]]) instead of the head-port PCB. Its dates below are the old head-port dates and not re-estimated yet.
+
+**2026-12-15: first live person ID over 85 %.** After about 10 minutes of training each, the device told P1 and P2 apart in turns more than 85 % of the time (Kaszti's report, [[EXP-008 Enrolled on the spot, taking turns]]). The gate still needs the same result on another day, and strangers coming out as `unknown`. On the day-1 recordings one geophone is enough (80–89 %), and more variety helps more than more walks ([[EXP-009 More walks or more variety]]). Dates unchanged.
+
+**2026-12-15: the final goal of footstep-id is any floor and a crowd of five** ([[D-036 Footstep-id works on any floor and in a crowd of five]], proposed). Kaszti: at least five people walking at the same time, one geophone, and the device picks out him and Viktor. The gate on 2027-03-02 stays the first step (one walker at a time, our own floor). The later steps have no dates yet.
+
 ```mermaid
 gantt
     title Year 1
@@ -37,11 +42,10 @@ gantt
     section Hardware
     First order + delivery     :b1, 2026-10-06, 14d
     First rig (breadboard)     :b2, 2026-10-20, 2026-11-17
-    Head-port PCB              :b3, 2027-01-05, 2027-02-15
+    Rezon board                :b3, 2027-01-05, 2027-02-15
     section Packs
     Footstep ID                :c1, 2026-11-23, 2027-03-02
     Fall                       :c2, 2027-01-18, 2027-04-06
-    Appliance                  :c3, 2027-02-01, 2027-04-06
     section Deadlines
     OTIO entry (Győr)          :milestone, m1, 2026-11-01, 0d
     OTIO (Veszprém)            :milestone, m2, 2026-11-30, 0d

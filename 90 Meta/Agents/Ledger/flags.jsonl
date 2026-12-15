@@ -125,3 +125,4 @@
 {"ev":"resolve","id":"F-261214-3a13","ts":"2026-12-14T09:44:03+01:00","how":"silence.py split and ruff-formatted; checks.py: ruff pass, vault-schema pass","by":"claude"}
 {"ev":"resolve","id":"F-261214-1be4","ts":"2026-12-14T09:44:03+01:00","how":"note shortened (R7 retake ran as _22); silence.py waits while the level buffer is empty","by":"claude"}
 {"ev":"resolve","id":"F-261214-893b","ts":"2026-12-14T09:47:31+01:00","how":"Kaszti deleted office_lab_20 and _21 (recordings root and data/) by hand on 2026-12-14","by":"claude"}
+{"ev":"flag","id":"F-261215-697a","ts":"2026-12-15T12:57:31+01:00","machine":"pc-10","session":"","agent":"ml-training","model":"","kind":"note","level":"","severity":"low","task":"","summary":"EXP-009 script refitted the model once per test walk and ran past 10 min; stopped and fixed (under 1 min). No wrong number was reported.","files":["scratch/footprint/more_data.py"],"by":"claude"}
