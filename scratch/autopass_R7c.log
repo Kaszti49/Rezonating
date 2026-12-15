@@ -1,0 +1,11 @@
+09:37:33 started 2026-12-14_office_lab_22 runner at 7 P1/r7-slow-shoes-on 0/5
+09:37:34 quiet std 0.289 mV, live threshold 4.00 mV
+09:37:50 pass 1/5: 12.5 s, peak 50.3 mV, clipped 0
+09:38:06 pass 2/5: 28.7 s, peak 15.8 mV, clipped 0
+09:38:22 pass 3/5: 43.2 s, peak 63.8 mV, clipped 0
+09:38:39 pass 4/5: 60.5 s, peak 10.1 mV, clipped 0
+09:38:54 pass 5/5: 76.8 s, peak 12.7 mV, clipped 0
+09:38:58 stopped ok True loss {'device': 0, 'link': 0, 'host': 0} labels 5 problems [] [] validation True
+09:38:58 offline: 5 segments, 5 walk labels, threshold 1.64 mV
+09:38:58 refined 5 labels; unmatched [] save True  validation True
+09:38:58 DONE

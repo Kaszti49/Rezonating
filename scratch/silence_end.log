@@ -1,0 +1,6 @@
+09:42:13 started 2026-12-14_office_lab_24 runner at 17 silence-end timed
+Traceback (most recent call last):
+  File "C:\Users\enterpartner\Rezonating-main\scratch\silence.py", line 18, in <module>
+    pk = max(c["peak"] for c in lv)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '>' not supported between instances of 'NoneType' and 'NoneType'

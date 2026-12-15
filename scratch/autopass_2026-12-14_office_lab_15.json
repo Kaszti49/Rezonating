@@ -1,0 +1,274 @@
+{
+ "session": "2026-12-14_office_lab_15",
+ "step": "P1/r2-slow-shoes-on",
+ "segments_s": [
+  [
+   24.002004008016034,
+   27.18436873747495
+  ],
+  [
+   39.03056112224449,
+   41.56813627254509
+  ],
+  [
+   52.37274549098196,
+   56.64629258517034
+  ],
+  [
+   67.45090180360721,
+   72.07164328657315
+  ],
+  [
+   82.92585170340682,
+   87.1002004008016
+  ]
+ ],
+ "labels": [
+  {
+   "t0": 24.002004008016034,
+   "t1": 27.18436873747495,
+   "i0": 47908,
+   "i1": 54260,
+   "src": "key",
+   "label": "walk",
+   "person": "P1",
+   "pace": "slow",
+   "shoes": true
+  },
+  {
+   "t0": 39.03056112224449,
+   "t1": 41.56813627254509,
+   "i0": 77905,
+   "i1": 82970,
+   "src": "key",
+   "label": "walk",
+   "person": "P1",
+   "pace": "slow",
+   "shoes": true
+  },
+  {
+   "t0": 52.37274549098196,
+   "t1": 56.64629258517034,
+   "i0": 104536,
+   "i1": 113066,
+   "src": "key",
+   "label": "walk",
+   "person": "P1",
+   "pace": "slow",
+   "shoes": true
+  },
+  {
+   "t0": 67.45090180360721,
+   "t1": 72.07164328657315,
+   "i0": 134632,
+   "i1": 143855,
+   "src": "key",
+   "label": "walk",
+   "person": "P1",
+   "pace": "slow",
+   "shoes": true
+  },
+  {
+   "t0": 82.92585170340682,
+   "t1": 87.1002004008016,
+   "i0": 165520,
+   "i1": 173852,
+   "src": "key",
+   "label": "walk",
+   "person": "P1",
+   "pace": "slow",
+   "shoes": true
+  }
+ ],
+ "result": {
+  "ok": true,
+  "session": "2026-12-14_office_lab_15",
+  "ended_by": "stop",
+  "stored": "data_root",
+  "path": "C:\\Users\\enterpartner\\Rezonating-recordings\\2026-12-14_office_lab_15",
+  "streams": [
+   {
+    "stream": "adc_raw",
+    "wav": "2026-12-14_office_lab_15.adc.wav",
+    "sidecar": "2026-12-14_office_lab_15.adc.json",
+    "frames": 183731,
+    "duration_s": 92.05,
+    "sample_rate": 1996,
+    "sample_rate_measured": 1996.3791,
+    "rate_source": "fit",
+    "first_sample": 0,
+    "loss": {
+     "device": 0,
+     "link": 0,
+     "host": 0
+    },
+    "incomplete": false,
+    "labels": 5,
+    "problems": []
+   }
+  ],
+  "n_labels": 5,
+  "runner": {
+   "protocol": "walk-pass-v2",
+   "finished": false,
+   "overall": {
+    "done": 5,
+    "target": 60
+   },
+   "per_person": {
+    "P1": {
+     "done": 5,
+     "target": 60
+    }
+   },
+   "steps": [
+    {
+     "key": "silence-start",
+     "done": 0,
+     "target": 1,
+     "status": "pending"
+    },
+    {
+     "key": "P1/r1-normal-shoes-on",
+     "done": 0,
+     "target": 10,
+     "status": "pending"
+    },
+    {
+     "key": "P1/r2-slow-shoes-on",
+     "done": 5,
+     "target": 5,
+     "status": "done"
+    },
+    {
+     "key": "P1/r3-fast-shoes-on",
+     "done": 0,
+     "target": 5,
+     "status": "active"
+    },
+    {
+     "key": "P1/r4-normal-shoes-on",
+     "done": 0,
+     "target": 10,
+     "status": "pending"
+    },
+    {
+     "key": "P1/r5-normal-shoes-off",
+     "done": 0,
+     "target": 10,
+     "status": "pending"
+    },
+    {
+     "key": "P1/r6-normal-shoes-on",
+     "done": 0,
+     "target": 10,
+     "status": "pending"
+    },
+    {
+     "key": "P1/r7-slow-shoes-on",
+     "done": 0,
+     "target": 5,
+     "status": "pending"
+    },
+    {
+     "key": "P1/r8-fast-shoes-on",
+     "done": 0,
+     "target": 5,
+     "status": "pending"
+    },
+    {
+     "key": "silence-end",
+     "done": 0,
+     "target": 1,
+     "status": "pending"
+    }
+   ]
+  },
+  "sidecars_copied": [
+   "C:\\Users\\enterpartner\\Rezonating-main\\data\\2026-12-14_office_lab_15\\2026-12-14_office_lab_15.adc.json"
+  ],
+  "sidecars_copy_skipped": null,
+  "validation": {
+   "ok": true,
+   "problems": []
+  },
+  "problems": []
+ },
+ "save": {
+  "saved": true,
+  "stream": "adc_raw",
+  "sidecar": "2026-12-14_office_lab_15.adc.json",
+  "problems": [],
+  "backup": "2026-12-14_office_lab_15.adc.json.bak",
+  "version": "a08f37a73184c938",
+  "labels": [
+   {
+    "t0": 24.002004008016034,
+    "t1": 27.18436873747495,
+    "i0": 47908,
+    "i1": 54260,
+    "src": "key",
+    "label": "walk",
+    "person": "P1",
+    "pace": "slow",
+    "shoes": true
+   },
+   {
+    "t0": 39.03056112224449,
+    "t1": 41.56813627254509,
+    "i0": 77905,
+    "i1": 82970,
+    "src": "key",
+    "label": "walk",
+    "person": "P1",
+    "pace": "slow",
+    "shoes": true
+   },
+   {
+    "t0": 52.37274549098196,
+    "t1": 56.64629258517034,
+    "i0": 104536,
+    "i1": 113066,
+    "src": "key",
+    "label": "walk",
+    "person": "P1",
+    "pace": "slow",
+    "shoes": true
+   },
+   {
+    "t0": 67.45090180360721,
+    "t1": 72.07164328657315,
+    "i0": 134632,
+    "i1": 143855,
+    "src": "key",
+    "label": "walk",
+    "person": "P1",
+    "pace": "slow",
+    "shoes": true
+   },
+   {
+    "t0": 82.92585170340682,
+    "t1": 87.1002004008016,
+    "i0": 165520,
+    "i1": 173852,
+    "src": "key",
+    "label": "walk",
+    "person": "P1",
+    "pace": "slow",
+    "shoes": true
+   }
+  ],
+  "validation": {
+   "ok": true,
+   "problems": [],
+   "warnings": []
+  },
+  "repo_copy": {
+   "updated": true,
+   "path": "C:\\Users\\enterpartner\\Rezonating-main\\data\\2026-12-14_office_lab_15\\2026-12-14_office_lab_15.adc.json",
+   "paths": [
+    "C:\\Users\\enterpartner\\Rezonating-main\\data\\2026-12-14_office_lab_15\\2026-12-14_office_lab_15.adc.json"
+   ]
+  }
+ }
+}

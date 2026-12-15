@@ -1,0 +1,11 @@
+09:14:11 started 2026-12-14_office_lab_16 runner at 3 P1/r3-fast-shoes-on 0/5
+09:14:13 quiet std 1.477 mV, live threshold 3.00 mV
+09:14:23 pass 1/5: 6.4 s, peak 122.3 mV, clipped 0
+09:14:30 pass 2/5: 13.3 s, peak 254.3 mV, clipped 0
+09:14:38 pass 3/5: 21.5 s, peak 267.8 mV, clipped 0
+09:14:46 pass 4/5: 28.7 s, peak 76.2 mV, clipped 0
+09:14:53 pass 5/5: 36.4 s, peak 129.1 mV, clipped 0
+09:14:57 stopped ok True loss {'device': 0, 'link': 0, 'host': 0} labels 5 problems [] [] validation True
+09:14:57 offline: 6 segments, 5 walk labels, threshold 2.30 mV
+09:14:57 refined 5 labels; unmatched [] save True  validation True
+09:14:57 DONE
