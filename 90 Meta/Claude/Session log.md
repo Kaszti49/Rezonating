@@ -227,6 +227,16 @@ Append-only. Newest at the bottom. One entry per Claude session.
 - **Left open:** the Lab pages redesign (Review warning overflow, Hungarian date placeholders, red Datasets chips without a data root, button styles, cramped Bench toolbar, status strip overflow); two notes carry the id EXP-005; the retro is due.
 - **Next session should:** run the retro, then ask how the stage UI went at OTIO.
 
+## 2026-11-30 (desktop-db0e1qv)
+- **Did:**
+  - Recorded the OTIO result: **2nd place at the Veszprém regional**, on to the nationals (around May 2027, exact date not known yet), 2 mentors who will write by email. Day report in the daily note: marble floor, calibrated on the spot, left/right "basically perfect", at least 5 m range (Kaszti's words, not scored).
+  - Goal for the nationals: proposed [[D-028 Market-ready product for the OTIO nationals]]; [[Charter]], [[Master plan]] and [[appliance]] updated; the Roadmap left alone at Kaszti's request.
+  - `CLAUDE.md` scope order changed to footstep-id, then fall, then appliance (D-026, proposed), at Kaszti's OK.
+- **Playbooks:** vault-conventions, wrap-up. Vault schema check: 0 errors on the notes touched. No verify (vault and text only). No new flags.
+- **Decided with the team:** Kaszti: the May goal (person ID and fall detection in one integrated system, own finished PCB and case, the Lab, a website; appliance as a second product if things go well); no Roadmap change now.
+- **Left open:** D-028 to accept with Viktor; product PCB plan and dates, website scope, budget, the nationals date; the two marble recordings are on the OTIO laptop only; the retro is due; 15 older flags; 15 work notes past due (some look stale).
+- **Next session should:** run the retro, then the walk-pass session (due 2026-12-01) and the board clean-up with Viktor.
+
 ## 2026-12-07 (pc-10, work day)
 - **Did:**
   - Pulled 3 commits; kept my unpushed ledger line.
