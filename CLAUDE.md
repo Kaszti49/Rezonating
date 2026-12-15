@@ -4,16 +4,20 @@ Read this before changing anything in the repo or the vault. Claude is a member 
 not a tool: it owns work items like everyone else.
 ## What this is
 
-A vibration-sensing platform built by two people: **Kaszti Benedek** (design, management and
-everything else) and **Szabó Viktor** (programming and electronics). One ESP32-S3 node reads up
-to four sensor heads through an ADS131M04 ADC (plus I2C for digital heads). Software packs, not
-firmware changes, decide what a node detects. The first prototype uses an ADC 15 Click board
-(ADS131M02, 2 channels) wired directly to the ESP32-S3 (D-015); the 4-channel ADS131M04 comes
-back on our own PCB.
+**Rezonating** is the brand: vibration sensing built by two people, **Kaszti Benedek** (design, management and
+everything else) and **Szabó Viktor** (programming and electronics). **Rezon** is its first product and the only thing
+we work on now (D-034, proposed): a round device on the floor with **one SM-24 geophone** that detects falls, tells
+them apart from dropped objects, and recognises Kaszti and Viktor (everyone else is `unknown`). No localization, no
+swappable heads, no battery: it runs from a USB-C wall charger. It has a light ring and an "I'm OK" button, and sends
+a phone notification and a phone call over Wi-Fi. Software packs, not firmware changes, decide what it detects.
 
-Scope is **Year 1 only**: `fall`, then `footstep-id`, then `appliance` (D-023, after the HARMAN Hackathon
-fall detector; reference code in `firmware/hackathon-rezon/`). Don't plan or build for
-later packs unless asked. The team works **Monday and Tuesday**; other days are off-days.
+Its board (D-035, proposed) has an ESP32-S3-MINI-1-N8 and an ADS131M02 ADC; parts, pins and layout rules are in
+`hardware/rezon/README.md`. Until it exists, the bench rig is an ESP32-S3 DevKit with an ADC 15 Click (ADS131M02,
+2 channels, D-015) and two geophones.
+
+Scope is **Year 1 only**: `footstep-id` and `fall` on Rezon (reference code for fall in `firmware/hackathon-rezon/`).
+The `appliance` pack is parked and may become a separate product. Don't plan or build for it or for later packs unless
+asked. The team works **Monday and Tuesday**; other days are off-days.
 
 ## Rules
 
@@ -120,7 +124,8 @@ Nothing in this system changes without that approval.
   AGND −1.3 V and AVDD −1.8 V): piezo heads must be clamped and buffered.
 - ADXL355 is digital and does not go through the ADC. It runs on I2C (SCLK/VSSIO to ground,
   address 0x1D or 0x53) at 2000 Hz for the appliance pack.
-- ESP32-S3-N16R8 uses octal PSRAM: GPIO 33, 34, 35, 36 and 37 are taken (datasheet Table 2-14).
+- ESP32-S3-N16R8 (the rig) uses octal PSRAM: GPIO 33, 34, 35, 36 and 37 are taken (datasheet Table 2-14). The
+  MINI-1-N8 on the Rezon board has no PSRAM and 8 MB flash.
 
 ## Commands
 

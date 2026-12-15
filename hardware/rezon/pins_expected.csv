@@ -1,0 +1,240 @@
+ref,part,pin,pin_name,net,source
+U1,ESP32-S3-MINI-1-N8,1,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,2,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,3,3V3,+3V3,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,4,IO0,IO0,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,5,IO1,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,6,IO2,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,7,IO3,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,8,IO4,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,9,IO5,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,10,IO6,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,11,IO7,BTN_OK,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,12,IO8,ADC_RST,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,13,IO9,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,14,IO10,ADC_DRDY,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,15,IO11,ADC_CS,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,16,IO12,ADC_SCLK,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,17,IO13,ADC_DOUT,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,18,IO14,ADC_DIN,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,19,IO15,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,20,IO16,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,21,IO17,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,22,IO18,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,23,IO19,USB_DN,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,24,IO20,USB_DP,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,25,IO21,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,26,IO26,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,27,IO47,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,28,IO33,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,29,IO34,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,30,IO48,LED_DATA,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,31,IO35,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,32,IO36,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,33,IO37,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,34,IO38,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,35,IO39,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,36,IO40,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,37,IO41,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,38,IO42,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,39,TXD0,TXD0,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,40,RXD0,RXD0,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,41,IO45,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,42,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,43,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,44,IO46,NC,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,45,EN,EN,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,46,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,47,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,48,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,49,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,50,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,51,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,52,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,53,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,54,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,55,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,56,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,57,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,58,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,59,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,60,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,61,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,62,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,63,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,64,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U1,ESP32-S3-MINI-1-N8,65,GND,GND,"ESP32-S3-MINI-1 datasheet v1.7, fig. 3-1 and 9-1"
+U2,ADS131M02IRUKR,1,AIN0P,AIN0P,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,2,AIN0N,AIN0N,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,3,AIN1N,GND,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,4,AIN1P,GND,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,5,NC,NC,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,6,NC,NC,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,7,NC,NC,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,8,NC,NC,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,9,SYNC/RESET,ADC_RST,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,10,CS,ADC_CS,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,11,DRDY,ADC_DRDY,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,12,SCLK,ADC_SCLK,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,13,DOUT,ADC_DOUT,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,14,DIN,ADC_DIN,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,15,CLKIN,ADC_CLK,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,16,CAP,ADC_CAP,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,17,DGND,GND,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,18,DVDD,+3V3,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,19,AVDD,+3V0A,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,20,AGND,GND,TI SBAS853A table 5-1 (RUK)
+U2,ADS131M02IRUKR,21,EP,GND,TI SBAS853A table 5-1 (RUK)
+U3,TLV75533PDRV,1,OUT,+3V3,TI SBVS320D table 4-1 (DRV)
+U3,TLV75533PDRV,2,NC,NC,TI SBVS320D table 4-1 (DRV)
+U3,TLV75533PDRV,3,GND,GND,TI SBVS320D table 4-1 (DRV)
+U3,TLV75533PDRV,4,EN,+5V,TI SBVS320D table 4-1 (DRV)
+U3,TLV75533PDRV,5,NC,NC,TI SBVS320D table 4-1 (DRV)
+U3,TLV75533PDRV,6,IN,+5V,TI SBVS320D table 4-1 (DRV)
+U3,TLV75533PDRV,7,EP,GND,TI SBVS320D table 4-1 (DRV)
+U4,TPS7A2030PDQN,1,OUT,+3V0A,TI SBVS338H pin functions (X2SON)
+U4,TPS7A2030PDQN,2,GND,GND,TI SBVS338H pin functions (X2SON)
+U4,TPS7A2030PDQN,3,EN,+5V,TI SBVS338H pin functions (X2SON)
+U4,TPS7A2030PDQN,4,IN,+5V,TI SBVS338H pin functions (X2SON)
+U4,TPS7A2030PDQN,5,EP,GND,TI SBVS338H pin functions (X2SON)
+U5,USBLC6-2P6,1,I/O1,USB_DN,ST USBLC6-2 datasheet, pinout
+U5,USBLC6-2P6,2,GND,GND,ST USBLC6-2 datasheet, pinout
+U5,USBLC6-2P6,3,I/O2,USB_DP,ST USBLC6-2 datasheet, pinout
+U5,USBLC6-2P6,4,I/O2,USB_DP,ST USBLC6-2 datasheet, pinout
+U5,USBLC6-2P6,5,VBUS,VBUS,ST USBLC6-2 datasheet, pinout
+U5,USBLC6-2P6,6,I/O1,USB_DN,ST USBLC6-2 datasheet, pinout
+J1,USB-C 16P,A1,GND,GND,GCT USB4105 drawing
+J1,USB-C 16P,A4,VBUS,VBUS,GCT USB4105 drawing
+J1,USB-C 16P,A5,CC1,CC1,GCT USB4105 drawing
+J1,USB-C 16P,A6,D+,USB_DP,GCT USB4105 drawing
+J1,USB-C 16P,A7,D-,USB_DN,GCT USB4105 drawing
+J1,USB-C 16P,A8,SBU1,NC,GCT USB4105 drawing
+J1,USB-C 16P,A9,VBUS,VBUS,GCT USB4105 drawing
+J1,USB-C 16P,A12,GND,GND,GCT USB4105 drawing
+J1,USB-C 16P,B1,GND,GND,GCT USB4105 drawing
+J1,USB-C 16P,B4,VBUS,VBUS,GCT USB4105 drawing
+J1,USB-C 16P,B5,CC2,CC2,GCT USB4105 drawing
+J1,USB-C 16P,B6,D+,USB_DP,GCT USB4105 drawing
+J1,USB-C 16P,B7,D-,USB_DN,GCT USB4105 drawing
+J1,USB-C 16P,B8,SBU2,NC,GCT USB4105 drawing
+J1,USB-C 16P,B9,VBUS,VBUS,GCT USB4105 drawing
+J1,USB-C 16P,B12,GND,GND,GCT USB4105 drawing
+J1,USB-C 16P,SH,SHIELD,GND,GCT USB4105 drawing
+D1,WS2812B-2020,1,DOUT,LED_1,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D1,WS2812B-2020,2,VSS,GND,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D1,WS2812B-2020,3,DIN,LED_IN,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D1,WS2812B-2020,4,VDD,+5V_LED,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D2,WS2812B-2020,1,DOUT,LED_2,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D2,WS2812B-2020,2,VSS,GND,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D2,WS2812B-2020,3,DIN,LED_1,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D2,WS2812B-2020,4,VDD,+5V_LED,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D3,WS2812B-2020,1,DOUT,LED_3,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D3,WS2812B-2020,2,VSS,GND,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D3,WS2812B-2020,3,DIN,LED_2,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D3,WS2812B-2020,4,VDD,+5V_LED,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D4,WS2812B-2020,1,DOUT,LED_4,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D4,WS2812B-2020,2,VSS,GND,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D4,WS2812B-2020,3,DIN,LED_3,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D4,WS2812B-2020,4,VDD,+5V_LED,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D5,WS2812B-2020,1,DOUT,LED_5,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D5,WS2812B-2020,2,VSS,GND,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D5,WS2812B-2020,3,DIN,LED_4,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D5,WS2812B-2020,4,VDD,+5V_LED,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D6,WS2812B-2020,1,DOUT,LED_6,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D6,WS2812B-2020,2,VSS,GND,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D6,WS2812B-2020,3,DIN,LED_5,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D6,WS2812B-2020,4,VDD,+5V_LED,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D7,WS2812B-2020,1,DOUT,LED_7,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D7,WS2812B-2020,2,VSS,GND,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D7,WS2812B-2020,3,DIN,LED_6,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D7,WS2812B-2020,4,VDD,+5V_LED,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D8,WS2812B-2020,1,DOUT,NC,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D8,WS2812B-2020,2,VSS,GND,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D8,WS2812B-2020,3,DIN,LED_7,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+D8,WS2812B-2020,4,VDD,+5V_LED,"WS2812B-2020 datasheet V1.x (LCSC C965555), PIN Function table"
+F1,0.75A resettable fuse,1,1,VBUS,"circuit intent, README.md"
+F1,0.75A resettable fuse,2,2,+5V,"circuit intent, README.md"
+R1,5.1k,1,1,CC1,"circuit intent, README.md"
+R1,5.1k,2,2,GND,"circuit intent, README.md"
+R2,5.1k,1,1,CC2,"circuit intent, README.md"
+R2,5.1k,2,2,GND,"circuit intent, README.md"
+R3,10k,1,1,+3V3,"circuit intent, README.md"
+R3,10k,2,2,EN,"circuit intent, README.md"
+R4,1k 1%,1,1,GEO_SH,"circuit intent, README.md"
+R4,1k 1%,2,2,GND,"circuit intent, README.md"
+R5,1k,1,1,GEO_P,"circuit intent, README.md"
+R5,1k,2,2,AIN0P,"circuit intent, README.md"
+R6,1k,1,1,GND,"circuit intent, README.md"
+R6,1k,2,2,AIN0N,"circuit intent, README.md"
+R7,33,1,1,CLK_SRC,"circuit intent, README.md"
+R7,33,2,2,ADC_CLK,"circuit intent, README.md"
+R8,330,1,1,LED_DATA,"circuit intent, README.md"
+R8,330,2,2,LED_IN,"circuit intent, README.md"
+C1,1u,1,1,+5V,"circuit intent, README.md"
+C1,1u,2,2,GND,"circuit intent, README.md"
+C2,1u,1,1,+3V3,"circuit intent, README.md"
+C2,1u,2,2,GND,"circuit intent, README.md"
+C3,1u,1,1,+5V,"circuit intent, README.md"
+C3,1u,2,2,GND,"circuit intent, README.md"
+C4,1u,1,1,+3V0A,"circuit intent, README.md"
+C4,1u,2,2,GND,"circuit intent, README.md"
+C5,22u,1,1,+3V3,"circuit intent, README.md"
+C5,22u,2,2,GND,"circuit intent, README.md"
+C6,100n,1,1,+3V3,"circuit intent, README.md"
+C6,100n,2,2,GND,"circuit intent, README.md"
+C7,1u,1,1,EN,"circuit intent, README.md"
+C7,1u,2,2,GND,"circuit intent, README.md"
+C8,1u,1,1,+3V0A,"circuit intent, README.md"
+C8,1u,2,2,GND,"circuit intent, README.md"
+C9,1u,1,1,+3V3,"circuit intent, README.md"
+C9,1u,2,2,GND,"circuit intent, README.md"
+C10,220n,1,1,ADC_CAP,"circuit intent, README.md"
+C10,220n,2,2,GND,"circuit intent, README.md"
+C11,10n C0G,1,1,AIN0P,"circuit intent, README.md"
+C11,10n C0G,2,2,AIN0N,"circuit intent, README.md"
+C12,100n,1,1,+3V3,"circuit intent, README.md"
+C12,100n,2,2,GND,"circuit intent, README.md"
+C13,4.7u,1,1,+5V_LED,"circuit intent, README.md"
+C13,4.7u,2,2,GND,"circuit intent, README.md"
+C14,100n,1,1,+5V_LED,"circuit intent, README.md"
+C14,100n,2,2,GND,"circuit intent, README.md"
+C15,100n,1,1,+5V_LED,"circuit intent, README.md"
+C15,100n,2,2,GND,"circuit intent, README.md"
+C16,100n,1,1,+5V_LED,"circuit intent, README.md"
+C16,100n,2,2,GND,"circuit intent, README.md"
+C17,100n,1,1,+5V_LED,"circuit intent, README.md"
+C17,100n,2,2,GND,"circuit intent, README.md"
+C18,100n,1,1,+5V_LED,"circuit intent, README.md"
+C18,100n,2,2,GND,"circuit intent, README.md"
+C19,100n,1,1,+5V_LED,"circuit intent, README.md"
+C19,100n,2,2,GND,"circuit intent, README.md"
+C20,100n,1,1,+5V_LED,"circuit intent, README.md"
+C20,100n,2,2,GND,"circuit intent, README.md"
+C21,100n,1,1,+5V_LED,"circuit intent, README.md"
+C21,100n,2,2,GND,"circuit intent, README.md"
+JP1,"solder jumper, bridged",1,1,GEO_P,"circuit intent, README.md"
+JP1,"solder jumper, bridged",2,2,GEO_SH,"circuit intent, README.md"
+D9,1N4148WS,1,K,GND,"circuit intent, README.md"
+D9,1N4148WS,2,A,GEO_P,"circuit intent, README.md"
+D10,1N4148WS,1,K,GEO_P,"circuit intent, README.md"
+D10,1N4148WS,2,A,GND,"circuit intent, README.md"
+J2,SM-24 plug,1,1,GEO_P,"circuit intent, README.md"
+J2,SM-24 plug,2,2,GND,"circuit intent, README.md"
+SW1,I'm OK button,1,1,BTN_OK,"circuit intent, README.md"
+SW1,I'm OK button,2,2,GND,"circuit intent, README.md"
+Y1,SiT1602BI-72-33E-8.192000,1,OE,+3V3,SiTime SiT1602B datasheet, table 2
+Y1,SiT1602BI-72-33E-8.192000,2,GND,GND,SiTime SiT1602B datasheet, table 2
+Y1,SiT1602BI-72-33E-8.192000,3,OUT,CLK_SRC,SiTime SiT1602B datasheet, table 2
+Y1,SiT1602BI-72-33E-8.192000,4,Vdd,+3V3,SiTime SiT1602B datasheet, table 2
+TP1,test pad,1,1,+5V,"circuit intent, README.md"
+TP2,test pad,1,1,+3V3,"circuit intent, README.md"
+TP3,test pad,1,1,+3V0A,"circuit intent, README.md"
+TP4,test pad,1,1,GND,"circuit intent, README.md"
+TP5,test pad,1,1,EN,"circuit intent, README.md"
+TP6,test pad,1,1,IO0,"circuit intent, README.md"
+TP7,test pad,1,1,TXD0,"circuit intent, README.md"
+TP8,test pad,1,1,RXD0,"circuit intent, README.md"
+D11,1N4007W,1,K,+5V_LED,"circuit intent, README.md"
+D11,1N4007W,2,A,+5V,"circuit intent, README.md"
+R9,10k,1,1,+3V3,"circuit intent, README.md"
+R9,10k,2,2,IO0,"circuit intent, README.md"

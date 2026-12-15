@@ -1,5 +1,8 @@
 # Hardware
 
+The board of the first product, Rezon (one geophone, round), is specified in [`rezon/`](rezon/README.md). The head
+ports and heads below belong to the general platform, not to Rezon.
+
 ## First rig (Tier 3, wired directly, no breadboard)
 
 Goal: two geophones → ADC 15 Click (ADS131M02) and one ADXL355 → ESP32-S3 →

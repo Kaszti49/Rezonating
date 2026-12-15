@@ -67,3 +67,11 @@ firmware/hackathon-rezon/build/
 
 # FreeCAD backups
 *.FCBak
+
+# KiCad
+*.kicad_prl
+*-backups/
+fp-info-cache
+~*.lck
+.history/
+hardware/rezon/3d/*.glb

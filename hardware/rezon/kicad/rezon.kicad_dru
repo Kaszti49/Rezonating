@@ -1,0 +1,4 @@
+(version 1)
+(rule "USB socket, pads to its own locating pins"
+  (constraint hole_clearance (min 0.19mm))
+  (condition "A.memberOfFootprint('J1') && B.memberOfFootprint('J1')"))

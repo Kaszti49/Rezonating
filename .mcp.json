@@ -8,6 +8,11 @@
       "type": "stdio",
       "command": "python",
       "args": ["${CLAUDE_PROJECT_DIR:-.}/tools/mcp/idf_mcp.py"]
+    },
+    "kicad": {
+      "type": "stdio",
+      "command": "kicad-mcp-pro",
+      "args": ["--transport", "stdio", "--project-dir", "${CLAUDE_PROJECT_DIR:-.}/hardware", "--profile", "builder", "--mode", "write", "--no-telemetry"]
     }
   }
 }
