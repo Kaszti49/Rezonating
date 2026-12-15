@@ -19,7 +19,7 @@ done:
 - [x] Schematic drawn, ERC clean, netlist equal to the table
 - [x] Viktor reviewed the schematic
 - [x] Board laid out, DRC clean with the manufacturer's limits
-- [ ] Viktor reviewed the layout and the three schematic changes in revision B
+- [x] Viktor reviewed the layout and the three schematic changes in revision B
 - [ ] Order files ready and a person approved the order
 
 ## Notes
@@ -44,3 +44,4 @@ done:
 - 2026-12-15 created. Specification and pin table written; KiCad server switched to write mode at Kaszti's OK and test-started: schematic tools are there, board-drawing tools need KiCad's board editor open. Checked by script: all outer pads of KiCad's ESP32-S2-MINI-1 footprint match the S3-MINI-1 drawing, and the pin table matches KiCad's symbols
 - 2026-12-15 schematic revision A drawn (58 parts, one A3 sheet): ERC 0 findings, 235 of 235 pins equal to the table, every part has a footprint with matching pads. Added a resettable fuse that the first parts list lacked. Waiting for Viktor's review before the layout
 - 2026-12-15 Viktor approved schematic revision A (reported by Kaszti). Checked it against JLCPCB, Espressif, TI and USB rules: three small changes, revision B (60 parts, 239 of 239 pins, ERC 0). Board laid out: round, 34.5 mm, 4 layers, DRC 0 errors, 2 explained warnings, 0 open connections. 3D model with geophone exported
+- 2026-12-15 desktop-db0e1qv: Viktor reviewed and approved revision B and the layout (reported by Kaszti). Technical description for technicians in Hungarian: `hardware/rezon/rezon-revB-muszaki-leiras-hu.pdf` (its cover still says B is not reviewed). Concept model of the finished product in Blender with labelled renders: `hardware/rezon/blender/` (case is a concept)
