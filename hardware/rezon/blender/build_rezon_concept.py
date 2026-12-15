@@ -4,7 +4,9 @@ CONCEPT ONLY. The case, cables, charger and wall outlet are an industrial-design
 what goes where. They are not a manufacturable, toleranced or tested design. The board and every part
 on it come from KiCad (board.glb, exported by kicad-cli from hardware/rezon/kicad/rezon.kicad_pcb).
 
-Run:  blender --background --factory-startup --python build_rezon_concept.py -- rezon_parts.json OUT_DIR [--no-render]
+Run:  blender --background --factory-startup --python build_rezon_concept.py -- rezon_parts.json OUT_DIR [--no-render] [--video]
+Timeline: 1-90 explode (10 assembled, 60 exploded, 90 assembled again); 100-470 story animation (idle, fall alarm,
+"I'm OK" press, cutaway of the press), seen through "Cam story" (timeline markers switch the camera).
 Frame: millimetres in the helpers; origin = board centre; +X right; +Y toward the antenna (same frame as
 the technical PDF); board bottom at z = 0, top at z = 1.6. Blender units are metres (real size).
 """
@@ -17,6 +19,9 @@ DATA = json.load(open(ARGS[0], encoding='utf-8'))
 OUT = ARGS[1]
 RENDER = '--no-render' not in ARGS
 ONLY = [a.split('=', 1)[1] for a in ARGS if a.startswith('--only=')]
+VIDEO = '--video' in ARGS                      # also render the story animation to renders/rezon-story-*.mp4
+VIDEO_PCT = float(next((a.split('=')[1] for a in ARGS if a.startswith('--video-pct=')), '66.67'))
+VIDEO_SAMPLES = int(next((a.split('=')[1] for a in ARGS if a.startswith('--video-samples=')), '16'))
 MM = 0.001
 F_A, F_B = 10, 60          # assembled / exploded keyframes
 AZ, EL = -28.0, 22.0       # camera direction for the labelled views
@@ -734,7 +739,9 @@ scene.render.image_settings.file_format = 'PNG'
 txt = bpy.data.texts.new('README')
 txt.write(__doc__ + """
 How to use this file
-- Timeline: frame 10 = assembled, frame 60 = exploded. Scrub or press Space.
+- Timeline: frame 10 = assembled, frame 60 = exploded, frames 100-470 = the story animation (idle, fall
+  alarm with red ring, "I'm OK" press, cutaway of the press). Markers switch to "Cam story" at frame 100.
+  Scene property story_cut opens the case during the story's last part.
 - Scene Properties > Custom Properties > cutaway: 1 cuts the case open, 0 shows it closed.
 - Outliner: switch the label collections on and off (Labels: assembly / PCB top / PCB bottom).
 - Cameras: Cam cutaway, Cam exploded, Cam hero, Cam context, Cam PCB top, Cam PCB bottom (Numpad 0 after
@@ -754,10 +761,11 @@ def render(fname, cam, frame, show, cutaway):
     bpy.ops.render.render(write_still=True)
     print('RENDERED', fname)
 
-def save():
+def save(frame=F_A, cam=None):
+    cam = cam or CAM_CUT
     for k, c in C.items(): c.hide_render = False
     for k in ('ltop', 'lbot', 'btop', 'bbot'): C[k].hide_render = True
-    scene['cutaway'] = 1; scene.camera = CAM_CUT; set_res(CAM_CUT['res']); scene.frame_set(F_A)
+    scene['cutaway'] = 1 if cam == CAM_CUT else 0; scene.camera = cam; set_res(cam['res']); scene.frame_set(frame)
     lc = bpy.context.view_layer.layer_collection.children
     for k in ('ltop', 'lbot', 'btop', 'bbot'): lc[C[k].name].hide_viewport = True
     lc[C['util'].name].hide_viewport = True
@@ -770,6 +778,217 @@ def save():
                         sp.region_3d.view_perspective = 'CAMERA'
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'rezon-revB-concept.blend'))
     print('SAVED')
+
+
+# ---------------------------------------------------------------- story animation (frames 100-470)
+# Idle -> fall (floor ripple, ring red, Wi-Fi alarm) -> "I'm OK" press (ring green, then calm) -> cutaway of the press.
+# Colours: red = alarm (Kaszti); green confirm and calm cyan are a concept proposal. Firmware decides the real ones.
+S0, S1 = 100, 470
+scene.frame_end = S1
+VIS = {}
+def show_windows(obs, wins):
+    keys = [(1, True)] + [k for f0, f1 in wins for k in ((f0, False), (f1, True))]
+    for ob in obs:
+        for f, h in keys:
+            ob.hide_viewport = h; ob.hide_render = h
+            ob.keyframe_insert('hide_viewport', frame=f); ob.keyframe_insert('hide_render', frame=f)
+        ob.hide_viewport = False; ob.hide_render = False
+def show_between(obs, f0, f1):
+    for ob in obs:
+        for f, h in ((1, True), (f0, False), (f1, True)):
+            ob.hide_viewport = h; ob.hide_render = h
+            ob.keyframe_insert('hide_viewport', frame=f); ob.keyframe_insert('hide_render', frame=f)
+        ob.hide_viewport = False; ob.hide_render = False
+def show_until(obs, f1):
+    for ob in obs:
+        for f, h in ((1, False), (f1, True)):
+            ob.hide_viewport = h; ob.hide_render = h
+            ob.keyframe_insert('hide_viewport', frame=f); ob.keyframe_insert('hide_render', frame=f)
+        ob.hide_viewport = False; ob.hide_render = False
+def constant_keys(idb):
+    ad = idb.animation_data
+    if ad and ad.action:
+        for fc in action_fcurves(ad.action):
+            if fc.data_path in ('hide_viewport', 'hide_render', '["story_cut"]'):
+                for k in fc.keyframe_points: k.interpolation = 'CONSTANT'
+def action_fcurves(act):
+    if hasattr(act, 'fcurves') and act.fcurves is not None:
+        try: return list(act.fcurves)
+        except Exception: pass
+    out = []
+    for layer in getattr(act, 'layers', []):
+        for strip in layer.strips:
+            for bag in strip.channelbags: out.extend(bag.fcurves)
+    return out
+
+# assembly labels belong to frames 1-90
+show_until(list(C['lab'].all_objects), 92)
+# back to assembled after the explode (group empties and the cables' "Exploded" shape keys)
+for k, e in G.items():
+    e.location = (0, 0, 0); e.keyframe_insert('location', frame=90)
+for ob in bpy.data.objects:
+    kb = ob.data.shape_keys.key_blocks.get('Exploded') if getattr(ob.data, 'shape_keys', None) else None
+    if kb: kb.value = 0.0; kb.keyframe_insert('value', frame=90)
+
+# cutaway for the story: a second property; the boolean shows when either is 1
+scene['story_cut'] = 0
+scene.keyframe_insert('["story_cut"]', frame=1)
+for ob in C['case'].objects:
+    md = ob.modifiers.get('Cutaway')
+    if not md: continue
+    for prop in ('show_viewport', 'show_render'):
+        dr = ob.animation_data.drivers.find('modifiers["Cutaway"].' + prop).driver
+        dr.type = 'MAX'
+        v = dr.variables.new(); v.name = 's'; v.type = 'SINGLE_PROP'
+        v.targets[0].id_type = 'SCENE'; v.targets[0].id = scene; v.targets[0].data_path = '["story_cut"]'
+for f, val in ((385, 0), (386, 1)):
+    scene['story_cut'] = val; scene.keyframe_insert('["story_cut"]', frame=f)
+scene['story_cut'] = 0
+
+# light ring colour and strength (the frosted pipe's emission)
+pb = PIPE.node_tree.nodes['Principled BSDF']
+CALM, RED, GREEN = (0.30, 0.72, 1.0), (1.0, 0.03, 0.015), (0.10, 1.0, 0.25)
+PIPE_BASE = tuple(pb.inputs['Base Color'].default_value)
+def ring(f, col, s):
+    base = PIPE_BASE if col == CALM else tuple(0.25 + 0.6 * c for c in col) + (1.0,)
+    pb.inputs['Base Color'].default_value = base; pb.inputs['Base Color'].keyframe_insert('default_value', frame=f)
+    pb.inputs['Emission Color'].default_value = (*col, 1.0); pb.inputs['Emission Strength'].default_value = s
+    pb.inputs['Emission Color'].keyframe_insert('default_value', frame=f)
+    pb.inputs['Emission Strength'].keyframe_insert('default_value', frame=f)
+ring(1, CALM, 3.0); ring(S0, CALM, 3.0)
+for f in range(S0 + 12, 226, 24): ring(f, CALM, 1.6); ring(f + 12, CALM, 3.0)       # calm breathing
+def alarm(f0, f1):
+    ring(f0, RED, 3.0)
+    for f in range(f0 + 6, f1, 12): ring(f, RED, 5.0); ring(min(f + 6, f1), RED, 1.5)
+ring(229, CALM, 3.0); alarm(232, 338)
+ring(342, GREEN, 6.0); ring(366, GREEN, 6.0); ring(380, CALM, 3.0)
+ring(392, CALM, 3.0); alarm(396, 418); ring(422, GREEN, 6.0); ring(446, GREEN, 6.0); ring(460, CALM, 3.0)
+pb.inputs['Emission Color'].default_value = (*CALM, 1.0); pb.inputs['Emission Strength'].default_value = 3.0; pb.inputs['Base Color'].default_value = PIPE_BASE
+
+# floor ripples from a fall somewhere in the room
+def emit_mat(name, col, s):
+    m = emit(name, col, s); return m
+def ring_curve(name, coll, m, pts, cyclic, bevel):
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = bevel * MM; cu.bevel_resolution = 3
+    sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
+    for i, p in enumerate(pts): sp.points[i].co = (*(p * MM), 1.0)
+    sp.use_cyclic_u = cyclic
+    ob = bpy.data.objects.new(name, cu); coll.objects.link(ob); cu.materials.append(m); no_rays(ob)
+    return ob
+STORYC = new_coll('Story animation')
+RIP_C = V(70, 165, FLOOR + 0.4)
+for i in range(4):
+    m = emit_mat('Floor ripple %d' % (i + 1), (1.0, 0.30, 0.08), 0.0)
+    ob = ring_curve('Floor ripple %d' % (i + 1), STORYC, m, [V(math.cos(t), math.sin(t), 0) for t in [2 * math.pi * k / 96 for k in range(96)]], True, 0.5)
+    ob.location = RIP_C * MM; f0 = 205 + i * 7
+    st = m.node_tree.nodes['Emission'].inputs['Strength']
+    for j in range(0, 46, 3):
+        t = j / 45.0; sc = 3 + 190 * t
+        ob.scale = (sc, sc, 1); ob.keyframe_insert('scale', frame=f0 + j)
+        ob.data.bevel_depth = 0.35 * MM / sc; ob.data.keyframe_insert('bevel_depth', frame=f0 + j)
+        st.default_value = 3.0 * (1 - t) ** 1.5; st.keyframe_insert('default_value', frame=f0 + j)
+    show_between([ob], f0 - 1, f0 + 46)
+
+# Wi-Fi arcs while the alarm goes out
+CAMB_AZ = -40.0
+tB = V(-math.sin(math.radians(CAMB_AZ)), math.cos(math.radians(CAMB_AZ)), 0)
+for i, r in enumerate((9, 15, 21)):
+    m = emit_mat('Wi-Fi arc %d' % (i + 1), (0.10, 0.45, 1.0), 6.0)
+    pts = [V(0, 0, 16) + tB * (r * math.cos(math.radians(a))) + V(0, 0, r * math.sin(math.radians(a))) for a in range(50, 131, 4)]
+    ob = ring_curve('Wi-Fi arc %d' % (i + 1), STORYC, m, pts, False, 0.9)
+    show_windows([ob], [(240 + i * 5 + k * 30, 255 + i * 5 + k * 30) for k in range(3)])  # blink three times
+
+# a finger presses the centre ("I'm OK")
+SKIN = mat('Finger (skin)', (0.80, 0.55, 0.43), 0.45, **{'Subsurface Weight': 0.25})
+fing = revolve('Finger', arc(0, 8, 8, -90, 0, 10) + [(8, 75), (0, 75)], STORYC, SKIN, 0, 0, 48)
+fdir = (V(0, 0, 1) * math.cos(math.radians(28)) - V(math.cos(math.radians(CAMB_AZ)), math.sin(math.radians(CAMB_AZ)), 0) * math.sin(math.radians(28))).normalized()
+fing.rotation_mode = 'QUATERNION'; fing.rotation_quaternion = fdir.to_track_quat('Z', 'Y')
+CAP_TOP = V(0, 0, 11.0)
+fdir2_ = (V(0, 0, 1) * math.cos(math.radians(20)) + V(-math.cos(math.radians(AZ)), -math.sin(math.radians(AZ)), 0) * math.sin(math.radians(20))).normalized()
+def finger(f, lift, press=0.0):
+    d = fdir if f < 390 else fdir2_
+    fing.location = (CAP_TOP + d * lift - V(0, 0, press)) * MM; fing.keyframe_insert('location', frame=f)
+for f, lift, pr in ((300, 90, 0), (330, 2, 0), (336, 0, 0.5), (350, 0, 0.5), (356, 2, 0), (378, 90, 0),
+                    (398, 90, 0), (410, 2, 0), (415, 0, 0.5), (428, 0, 0.5), (433, 2, 0), (452, 90, 0)):
+    finger(f, lift, pr)
+show_windows([fing], [(300, 379), (396, 453)])
+for f, d in ((1, fdir), (390, fdir), (391, fdir2_)):
+    fing.rotation_quaternion = d.to_track_quat('Z', 'Y'); fing.keyframe_insert('rotation_quaternion', frame=f)
+VIS_F2 = [fing]
+for f, z in ((330, 0), (336, -0.5), (350, -0.5), (356, 0), (410, 0), (415, -0.5), (428, -0.5), (433, 0)):
+    G['cap'].location = (0, 0, z * MM); G['cap'].keyframe_insert('location', frame=f)
+G['cap'].location = (0, 0, 0)
+
+# story camera: smooth path through (az, el, dist, target, focal) poses
+cd = bpy.data.cameras.new('Cam story'); cd.sensor_width = 36; cd.clip_start = 0.002; cd.clip_end = 20
+CAM_ST = bpy.data.objects.new('Cam story (frames 100-470)', cd); C['cam'].objects.link(CAM_ST); CAM_ST['res'] = (1920, 1080)
+POSES = [(100, -105, 24, 430, V(0, -6, -20), 50), (190, -45, 18, 300, V(0, -6, -20), 50),
+         (205, -40, 26, 560, V(20, 40, -25), 40), (290, -40, 26, 540, V(20, 40, -25), 40),
+         (305, -38, 42, 240, V(0, -3, 0), 50), (378, -36, 46, 200, V(0, -3, 2), 50),
+         (392, AZ, 24, 175, V(4, 0, -4), 50), (470, AZ, 24, 175, V(4, 0, -4), 50)]
+def pose_at(f):
+    for a, b in zip(POSES, POSES[1:]):
+        if a[0] <= f <= b[0]:
+            t = smoothstep((f - a[0]) / (b[0] - a[0])); return [a[i] + (b[i] - a[i]) * t for i in range(1, 6)]
+    return list(POSES[-1][1:]) if f > POSES[-1][0] else list(POSES[0][1:])
+for f in range(S0, S1 + 1, 2):
+    az, el, dist, tg, foc = pose_at(f)
+    d = V(math.cos(math.radians(el)) * math.cos(math.radians(az)), math.cos(math.radians(el)) * math.sin(math.radians(az)), math.sin(math.radians(el)))
+    CAM_ST.location = (tg + d * dist) * MM; look_at(CAM_ST, tg * MM); cd.lens = foc
+    CAM_ST.keyframe_insert('location', frame=f); CAM_ST.keyframe_insert('rotation_euler', frame=f); cd.keyframe_insert('lens', frame=f)
+
+# captions fixed to the story camera
+def caption(title, sub, f0, f1):
+    obs = []
+    for body, y, size, bold in ((title, -0.0128, 1.75, True), (sub, -0.0160, 1.30, False)):
+        if not body: continue
+        t = text_obj('Caption: ' + body[:40], body, STORYC, 'CENTER', len(body) if bold else 0)
+        pl = add_plate(t, len(body), 'CENTER')
+        t.parent = CAM_ST; t.location = (0, y, -0.1); t.rotation_euler = (0, 0, 0); t.scale = (size, size, size)
+        t.constraints.clear(); obs += [t, pl]
+    show_between(obs, f0, f1)
+caption('Rezon listens to the floor', 'One SM-24 geophone under the board picks up every step. The ring glows calm.', 104, 200)
+caption('A fall: the ring turns red', 'The geophone feels the impact. Rezon raises the alarm over Wi-Fi: phone notification and call.', 204, 298)
+caption('"I\'m OK": press the centre', 'Pressing the cap cancels a false alarm. The ring turns green, then calm.', 302, 384)
+caption('Inside: cap > plunger > SW1', 'The plunger presses SW1 (ESP32 GPIO 7). D1-D8 (data from GPIO 48 via R8) light the ring.', 388, 470)
+
+# callouts with lines for the cutaway close-up (camera holds still from frame 392)
+scene.frame_set(400); set_res((1920, 1080)); bpy.context.view_layer.update()
+SA = {s[0]: s[3] for s in SPECS}
+fov_w = cd.sensor_width / cd.lens; RES = (1920, 1080)
+CALL0 = [('cap', 'Press cap'), ('plunger', 'Plunger'), ('sw1', 'SW1 switch (GPIO 7)'),
+         ('pipe', 'Light pipe'), ('leds', 'D1-D8 LEDs (GPIO 48)'), ('u1', 'U1 ESP32-S3: Wi-Fi')]
+scr = {k: world_to_camera_view(scene, CAM_ST, SA[k] * MM) for k, _ in CALL0}
+CALL = []
+for side in (-1, 1):
+    grp = sorted([c for c in CALL0 if (scr[c[0]].x >= 0.5) == (side == 1)], key=lambda c: -scr[c[0]].y)
+    for j, (k, t) in enumerate(grp): CALL.append((k, t, side, 0.84 - j * 0.12))
+cobs = []
+for key, text, side, sy in CALL:
+    a = SA[key]; scv = world_to_camera_view(scene, CAM_ST, a * MM)
+    depth = scv.z * 0.45
+    pos = cam_point(CAM_ST, 0.74 if side == 1 else 0.26, sy, depth) / MM
+    size = 26 / (max(RES) / (depth * fov_w)) / 0.70 / MM
+    t = text_obj('Callout: ' + text, text, STORYC, 'LEFT' if side == 1 else 'RIGHT')
+    pl = add_plate(t, len(text), 'LEFT' if side == 1 else 'RIGHT')
+    t.location = pos * MM; t.scale = (size, size, size)
+    con = t.constraints.new('TRACK_TO'); con.target = CAM_ST; con.track_axis = 'TRACK_Z'; con.up_axis = 'UP_Y'
+    ln = tube_obj('Callout line: ' + text, STORYC, LLEAD, [a, pos], max(0.06, depth * 0.0011), None, None, 8); no_rays(ln)
+    dot = sphere('Callout dot: ' + text, STORYC, LLEAD, tuple(a), max(0.25, scv.z / MM * 0.0030)); no_rays(dot)
+    if key in ('cap', 'plunger'): put(ln, 'cap'); put(dot, 'cap')
+    cobs += [t, pl, ln, dot]
+show_between(cobs, 394, 471)
+
+for ob in list(STORYC.all_objects) + list(C['lab'].all_objects) + [scene]:
+    constant_keys(ob)
+for k, c in C.items(): pass
+C['story'] = STORYC
+scene.frame_set(1)
+
+def story_markers():
+    for mk in list(scene.timeline_markers): scene.timeline_markers.remove(mk)
+    m1 = scene.timeline_markers.new('Explode (labels)', frame=1); m1.camera = CAM_CUT
+    m2 = scene.timeline_markers.new('Story: how Rezon works', frame=S0); m2.camera = CAM_ST
 
 save()
 if RENDER:
@@ -785,4 +1004,25 @@ if RENDER:
         if ONLY and not any(o in j[0] for o in ONLY): continue
         try: render(*j)
         except Exception: traceback.print_exc()
-    save()
+story_markers()
+if VIDEO:
+    try:
+        for k, c in C.items():
+            c.hide_render = k in ('ltop', 'lbot', 'btop', 'bbot', 'util')
+        scene['cutaway'] = 0; scene.camera = CAM_ST
+        scene.render.resolution_x = round(1920 * VIDEO_PCT / 200) * 2; scene.render.resolution_y = round(1080 * VIDEO_PCT / 200) * 2
+        scene.render.resolution_percentage = 100  # H.264 needs even sizes
+        scene.eevee.taa_render_samples = VIDEO_SAMPLES
+        scene.frame_start, scene.frame_end = S0, S1
+        ims = scene.render.image_settings
+        if hasattr(ims, 'media_type'): ims.media_type = 'VIDEO'
+        ims.file_format = 'FFMPEG'
+        ff = scene.render.ffmpeg; ff.format = 'MPEG4'; ff.codec = 'H264'; ff.constant_rate_factor = 'HIGH'
+        scene.render.filepath = os.path.join(OUT, 'renders', 'rezon-story-')
+        bpy.ops.render.render(animation=True)
+        print('RENDERED story video')
+    except Exception: traceback.print_exc()
+    finally:
+        scene.frame_start, scene.frame_end = 1, S1
+        scene.eevee.taa_render_samples = 64
+save(S0, CAM_ST)
