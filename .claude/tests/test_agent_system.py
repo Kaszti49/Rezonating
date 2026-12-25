@@ -342,11 +342,22 @@ class TestLedger(unittest.TestCase):
         self.run_ledger("add", "--playbook", "vault", "--kind", "note", "--summary", "Kaszti corrected the Log line")
         r = self.run_ledger("retro-due")
         self.assertEqual(0, r.returncode)
-        self.assertIn("corrected", r.stdout)
+        self.assertIn("correction", r.stdout)
         _, out, _ = self.sb.hook("session_start", {"source": "startup"})
         self.assertIn("Retro due", out["hookSpecificOutput"]["additionalContext"])
         self.run_ledger("retro-done", "--note", "2026-W46")
         self.assertEqual(1, self.run_ledger("retro-due").returncode)
+
+    def test_resolved_note_does_not_make_a_retro_due(self):  # P-007
+        add = lambda s: self.run_ledger("add", "--playbook", "ml", "--kind", "note", "--summary", s).stdout.strip()  # noqa: E731
+        first = add("logged by mistake")
+        self.run_ledger("resolve", first, "--how", "not a correction")
+        self.assertEqual(1, self.run_ledger("retro-due").returncode)
+        second = add("a real correction")
+        r = self.run_ledger("retro-due")
+        self.assertEqual(0, r.returncode)
+        self.assertIn(second, r.stdout)
+        self.assertNotIn(first, r.stdout)
 
     def test_retro_due_on_three_flags(self):
         for _ in range(3):

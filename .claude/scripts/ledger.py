@@ -196,10 +196,11 @@ def retro_due(today=None) -> tuple[bool, str]:
     new = [f for f in flags() if f.get("ts", "") > since]
     if not new:
         return False, "no new flags since the last retro"
-    notes = [f["id"] for f in new if f.get("kind") == "note"]
+    # A resolved note was fixed or logged by mistake: it no longer asks for a retro by itself (P-007).
+    notes = [f["id"] for f in new if f.get("kind") == "note" and f.get("status") == "open"]
     highs = [f["id"] for f in new if f.get("severity") == "high"]
     if notes:
-        return True, f"a person corrected Claude ({', '.join(notes[:3])})"
+        return True, f"{len(notes)} open correction or note flag(s): {', '.join(notes)}"
     if highs:
         return True, f"high-severity flag(s) {', '.join(highs[:3])}"
     if len(new) >= 3:

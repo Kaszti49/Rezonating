@@ -1,6 +1,6 @@
 ---
 name: ml-training
-description: Playbook for ml/, tools/ and data/ manifests (Python signal processing, dataset loaders, segmentation, features shared with firmware, test vectors, training, evaluation, export, experiment logging). Load before writing Python in ml/ or tools/, designing an experiment, or reporting a model result.
+description: Playbook for ml/, tools/ and data/ manifests (Python signal processing, dataset loaders, segmentation, features shared with firmware, test vectors, training, evaluation, export, experiment logging). Load before writing Python in ml/ or tools/, designing an experiment, guiding a live recording on the rig, or reporting a model result.
 ---
 
 # Playbook: ML and tools
@@ -34,6 +34,12 @@ sample rate, trigger and model; the training code reads the same file, so firmwa
 - **A real-floor test is a recording first.** Before a person steps, start a Lab recording (Record page) with the
   spot, shoes, floor and order as labels (protocol `locate-spots-v1` for sides), and write the order in the
   experiment note. The Lab's 10-minute ring buffer is not a record. No labels → no accuracy figure.
+
+## Guiding a live recording
+- **Start only on a fresh, literal "go".** "Let's record it now" is not a go: ask. If any step before the start
+  fails (a delete, the gain, the form), report it and wait for a new "go", even if the message already had one.
+- **Before the start,** say what the walker must do and what must have focus (for a timed silence: the Record page).
+- **While it runs,** lead with what is happening ("recording, 20 s in"), then what is missing.
 
 ## Splits (the most common way to fool yourself)
 - Person identification: split **by session or day**, never by window from the same walk.
