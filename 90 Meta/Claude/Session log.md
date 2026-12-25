@@ -296,3 +296,10 @@ Append-only. Newest at the bottom. One entry per Claude session.
 - **Decided with the team:** Kaszti: GitHub's version wins on the pull; the PDF content is fine; case look (market-ready concept, matte graphite with a touch of colour, no logo); commit and push everything. Viktor approved revision B and the layout (reported by Kaszti).
 - **Left open:** the PDF cover still says revision B is not reviewed (regenerate it); in the cutaway render the "Board ledges" leader ends on the USB plug (the exploded view is right); which SM-24 terminal is + is not checked; the retro.
 - **Next session should:** run the retro, then assembly panel, stock and prices, order files.
+
+## 2026-12-25 (desktop-o8pjtu7, off-day, retro)
+- **Did:** retro [[2026-W52]] on the three corrections of 2026-12-14: [[P-006 Rules for guiding a live recording]] (new section in the `ml-training` playbook) and [[P-007 Resolved notes do not call a retro]] (`ledger.py` and its test), both applied. Wrote down why a built-in UPS is not a good idea and what to do instead: [[Offline alert instead of a built-in UPS]].
+- **Playbooks:** retro, verify PASS (`.claude/tests` 23 tests OK, L0 gate pass, vault schema 0 errors), wrap-up. Resolved F-261214-63e8, F-261214-323b, F-261214-87d1 and F-261215-697a; no new flags.
+- **Decided with the team:** Viktor: P-006 and P-007 approved; no built-in UPS from Viktor's side, the offline alert is parked for later; commit and push this session's work; the local change that switched Templater off was put back to the repo's version and an empty `protocols.md` was removed.
+- **Left open:** Kaszti hasn't seen the answer about the UPS; D-034, D-035 and D-036 acceptance; EXP-008's counts; 18 older flags; desktop-o8pjtu7 has no row in [[Workstations]].
+- **Next session should:** start the assembly panel for the Rezon board, then stock and prices, then the order files; ask Kaszti about EXP-008.

@@ -126,3 +126,8 @@
 {"ev":"resolve","id":"F-261214-1be4","ts":"2026-12-14T09:44:03+01:00","how":"note shortened (R7 retake ran as _22); silence.py waits while the level buffer is empty","by":"claude"}
 {"ev":"resolve","id":"F-261214-893b","ts":"2026-12-14T09:47:31+01:00","how":"Kaszti deleted office_lab_20 and _21 (recordings root and data/) by hand on 2026-12-14","by":"claude"}
 {"ev":"flag","id":"F-261215-697a","ts":"2026-12-15T12:57:31+01:00","machine":"pc-10","session":"","agent":"ml-training","model":"","kind":"note","level":"","severity":"low","task":"","summary":"EXP-009 script refitted the model once per test walk and ran past 10 min; stopped and fixed (under 1 min). No wrong number was reported.","files":["scratch/footprint/more_data.py"],"by":"claude"}
+{"ev":"resolve","id":"F-261214-63e8","ts":"2026-12-25T14:13:02+01:00","how":"P-006 applied","by":"claude"}
+{"ev":"resolve","id":"F-261214-323b","ts":"2026-12-25T14:13:02+01:00","how":"P-006 applied","by":"claude"}
+{"ev":"resolve","id":"F-261214-87d1","ts":"2026-12-25T14:13:02+01:00","how":"P-006 applied","by":"claude"}
+{"ev":"resolve","id":"F-261215-697a","ts":"2026-12-25T14:13:02+01:00","how":"Script fixed on 2026-12-15; a note by Claude, not a correction (P-007 applied)","by":"claude"}
+{"ev":"retro","ts":"2026-12-25T14:13:02+01:00","machine":"desktop-o8pjtu7","note":"2026-W52"}

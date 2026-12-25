@@ -62,7 +62,7 @@ flowchart LR
 **Evidence:** the ledger (`90 Meta/Agents/Ledger/flags.jsonl`): gate failures, review findings, retries, escalations, and every time a person corrects Claude (`note` flags, logged right away).
 
 **Trigger:** `python .claude/scripts/ledger.py retro-due` says *due* when, since the last retro, there is:
-- a person's correction,
+- a person's correction (a `note` flag) that is still open,
 - a high-severity flag,
 - three new flags,
 - or flags at least a week old that no retro has reviewed.
