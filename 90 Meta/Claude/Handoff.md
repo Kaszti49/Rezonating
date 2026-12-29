@@ -6,28 +6,33 @@ updated: 2026-12-29
 
 **Read this first every session.** It's the current state in under a page. Rewrite it at the end of each session; don't append.
 
-## Now: Kaszti records at home, from a laptop (from 2026-12-29)
-Kaszti walks 45 recordings alone: first floor wood, ground floor wood, ground floor tiles; each barefoot, socks, slippers, normal shoes, boots; each slow, normal, fast; 10 passes each. Site label "Kaszti's Home". Protocol: `docs/protocols/home-walks-v1.md`.
+## Now: repair the rig at the company, no recordings before that (F-261229-8cad)
+The S3 rig (`rzn-601aac`) loses about 24 % of its samples: the ADC's answers arrive with wrong bits (`crc_err`). It was 16 % before the new firmware, 18 % after it, 24 % after Kaszti reseated the wires. The same board and SPI settings lost 0 on 2026-11-23 and 2026-12-14, so wiring is suspected, not proven.
+1. **`git pull` first:** the one-geophone change is code commit `0fafff5`. Check that `firmware/bringup-esp32/main/rig.h` has `RIG_N_CH` before building anywhere else.
+2. USB unplugged: check the joints and wires between the Click and the ESP32: SCK 12, SDO 13, SDI 14, CS1 11, GND, 3V3. A soldered wire was loose on 2026-11-24 ([[EXP-011 Hand taps left and right at home]]); ask which one and whether it was repaired.
+3. Read the text report on the UART/COM port at 115200. Good: `ID=0x2205 PASS`, `lost=0`, `crc_err` not growing.
+4. Still bad: `scratch/rig-crc-sweep/README.md` counts errors per SPI speed (never run yet; ask before flashing).
+5. Tap the geophone: `ch1(screw CH2)` must jump. Not confirmed yet.
+6. Move the cable to the native **USB** port and test one recording. The one-channel link has never run on the board.
+
+## Then: Kaszti records at home, from a laptop
+45 recordings alone: first floor wood, ground floor wood, ground floor tiles; barefoot, socks, slippers, normal shoes, boots; slow, normal, fast; 10 passes each. Site "Kaszti's Home". Protocol: `docs/protocols/home-walks-v1.md`. **One bare geophone, no case**, upright on the floor (not on a desk).
 
 **Prepare the laptop, then open the app, without being asked for each step** (PowerShell, repo root):
-1. `git status`, then `git pull --rebase`. Local changes or a conflict: stop and ask.
-2. Close an open Lab window first. If a recording is running, wait for it.
-3. Rebuild the UI, or the Walks page is missing: `.venv\Scripts\rzlab.exe build-ui`. No `.venv` yet: `powershell -ExecutionPolicy Bypass -File tools\lab\launcher\Setup-RezonatingLab.ps1` (needs Python 3.10+ and Node.js).
-4. Data root: `Get-Content $env:APPDATA\rzlab\config.toml` must name an existing folder outside the repo (ep-laptop: `C:\Users\enterpartner\Rezonating-recordings`). If there is none, create `Rezonating-recordings` in the user folder and write `data_root = '<full path>'`.
-5. Ask Kaszti to plug in the rig **before** the app opens: the launcher connects it by itself.
-6. **Open the Lab as its own app window, never as a browser tab or an address to click:**
+1. `git status`, `git pull --rebase` (local changes or a conflict: stop and ask), close an open Lab window, then `.venv\Scripts\rzlab.exe build-ui`. No `.venv`: `powershell -ExecutionPolicy Bypass -File tools\lab\launcher\Setup-RezonatingLab.ps1`.
+2. `%APPDATA%\rzlab\config.toml` must name an existing data root outside the repo (desktop-pesf02l: `C:\Users\Dell\Rezonating-recordings`, ep-laptop: `C:\Users\enterpartner\Rezonating-recordings`).
+3. Rig in the native USB port **before** the app opens. Open the Lab as its own window, never as a browser tab:
    `Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','tools\lab\launcher\Start-RezonatingLab.ps1','-Page','walks'`
-   Closing that window stops the server.
-7. Check: `Invoke-RestMethod http://127.0.0.1:8765/api/state` says `connected` and the node is not a simulator. Gain x2 on both channels (the page has a **Set x2** button).
+4. `Invoke-RestMethod http://127.0.0.1:8765/api/state`: `connected`, not a simulator, one channel. Then **Set x2** on the page (the board starts at x4).
 
-**Then tell Kaszti:** 4 m line, 1 m in front of the device; one trial recording on each floor first. Kaszti presses Record, not Claude. High beep = go; after each pass stand still until the short beep; it stops after pass 10.
-**After the trial:** check on the Review page that 10 walks were counted in the right places. Passes missed (likeliest barefoot on tiles): tune `MIN_THRESHOLD_V` or `MIN_PASS_S` in `tools/lab/src/rezonating_lab/recorder/walks.py`. The WAV always holds everything.
-**Don't commit the new sidecars** until Kaszti has decided about the public repo (Open questions).
+**Then tell Kaszti:** 4 m line, 1 m in front of the geophone; one trial per floor first. Kaszti presses Record, not Claude. High beep = go; after each pass stand still until the short beep; it stops after pass 10.
+**After the trial:** check the 10 walks on the Review page. Missed passes: tune `MIN_THRESHOLD_V` or `MIN_PASS_S` in `recorder/walks.py`. **Don't commit the sidecars** until Kaszti has decided about the public repo.
 
 ## Where we are (2026-12-29)
-**Home recordings** (`docs/protocols/home-walks-v1.md`)
-- The Lab's new **Walks** page counts the passes and stops by itself (WEB_API.md section 17). Verified with the simulator only; the pass limits are in-sample on 2026-12-14. No home recording exists yet.
-- Data root on desktop-db0e1qv: `C:\Users\MSI\Rezonating-recordings`.
+**Rig and Lab**
+- Rig firmware `bringup-0.4.0` (flashed): one channel, screw CH2. Older recordings have two channels.
+- **Walks** page: verified with the simulator only, limits in-sample on 2026-12-14. No home recording exists.
+- Locate, Home's step tiles and live person ID need two geophones, so they do nothing on this rig. Person ID from one channel is still to be built.
 
 **Rezon case** ([[Make the Rezon case]], `hardware/rezon/case/README.md`)
 - Kaszti found a machinist (milling, turning). Revision A is ready to send: `hardware/rezon/case/out/rezon-burkolat-RZ-C-revA.zip` (11 Hungarian A3 sheets, STEP files). Aluminium base, POM top, three hidden screws, three steel feet ([[D-037 Rezon case is an aluminium base with a POM top]], proposed). 0 clashes with the board model; nothing made or tested.
@@ -48,9 +53,9 @@ Kaszti walks 45 recordings alone: first floor wood, ground floor wood, ground fl
 ## Next up
 | Who | What |
 | --- | --- |
-| Kaszti | Confirm the SM-24's height and send the case ZIP for a quote. Say which run the 85 % comes from; copy `footprint_check.jsonl`, `footprint_enrol.jsonl`, `footprint.json`, `pace.json` from `%APPDATA%\rzlab\` on the ep-laptop. Accept or change D-034 to D-037. Day 2 date, consent forms, strangers. Decide about `RezonFallDetector` on pc-10 |
-| Viktor | Firmware twins of `footstep_v2` and `walk_v1` (`ml/tests/vectors/`); README pin map; review `firmware/rig-s3`. Check which SM-24 terminal is + (the Blender model doesn't claim it) |
-| Claude | Retro 2026-W52 is done (P-006, P-007 applied). If the SM-24 isn't 32 mm high, change the case depth. Next: assembly panel, stock and prices, order files (a person approves the order); regenerate the PDF cover. Fill in EXP-008; on day 2 score the unchanged model first |
+| Kaszti | **Repair the rig's wiring (with Viktor).** Say if `CLAUDE.md` may call the bench rig one geophone on CH2. Confirm the SM-24's height and send the case ZIP for a quote. Say which run the 85 % comes from; copy `footprint_check.jsonl`, `footprint_enrol.jsonl`, `footprint.json`, `pace.json` from `%APPDATA%\rzlab\` on the ep-laptop. Accept or change D-034 to D-037. Day 2 date, consent forms, strangers. Decide about `RezonFallDetector` on pc-10 |
+| Viktor | Firmware twins of `footstep_v2` and `walk_v1` (`ml/tests/vectors/`); README pin map; review `firmware/rig-s3` (one-channel change). Check which SM-24 terminal is + (the Blender model doesn't claim it) |
+| Claude | **Retro is due** (high flag). If the SM-24 isn't 32 mm high, change the case depth. Next: assembly panel, stock and prices, order files (a person approves the order); regenerate the PDF cover. Fill in EXP-008; on day 2 score the unchanged model first |
 
 ## Open questions
 - The GitHub repo is public, against D-009 and D-012; and sidecars of a one-person home set show whose pseudonym it is. Kaszti decides before they are committed.
@@ -59,11 +64,13 @@ Kaszti walks 45 recordings alone: first floor wood, ground floor wood, ground fl
 - Delete `_14` too? `_02 _05 _08 _14` are set aside in `Recordings\_suppressed\` on pc-10.
 - Day 2 (EXP-007 Next): turns not blocks, 3+ strangers, socks round, real-noise round.
 
-## Open flags (18)
+## Open flags (24)
+- **F-261229-8cad (high): the rig loses samples, see Now.**
 - F-261207-1700 (med): two Lab timing tests failed while the live Lab streamed; re-run with the Lab closed.
 - Older ones: `python .claude/scripts/ledger.py list --open`.
 
 ## Watch out
+- **desktop-pesf02l:** an old change (OTIO table calibration, 2026-11-30) is in a named `git stash`; it conflicts with main.
 - **desktop-o8pjtu7** (used 2026-12-25) has no row in [[Workstations]]. The firmware build check is skipped there (F-261101-b2c0), and its Lab UI build is stale.
 - **Blender model:** in the cutaway render the "Board ledges" leader ends on the USB plug (the ledge is behind it); the exploded view is right. Rebuilding (`blender --background --factory-startup --python build_rezon_concept.py -- rezon_parts.json <dir>`) overwrites the `.blend` and renders.
 - **desktop-db0e1qv:** old local commits are on branch `backup/desktop-2026-11-30` (not pushed). KiCad 10.0.8 is installed here; `kicad-mcp-pro` is not.

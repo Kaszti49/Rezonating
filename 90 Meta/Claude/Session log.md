@@ -323,3 +323,11 @@ Append-only. Newest at the bottom. One entry per Claude session.
 - **Decided with the team:** Kaszti: 3 floors, 5 kinds of footwear, 3 paces, 10 passes each, site "Kaszti's Home".
 - **Left open:** no real-floor recording yet; the public repo and the pseudonym question (ledger).
 - **Next session should:** on the laptop, follow "Now" at the top of the Handoff (pull, build the UI, open the Lab as an app window); then look at the first home recordings on the Review page and count missed or false passes per floor.
+
+## 2026-12-29 (desktop-pesf02l, work day, one-geophone firmware, rig fault)
+- **Did:** prepared this laptop for the home recordings, then changed the S3 rig to one geophone (D-034): firmware `bringup-0.4.0` reads screw CH2 only and sends one channel (`rig.h`: `RIG_N_CH`, `RIG_ADC_CH`); the Walks page stores one bare geophone at `[0, 0]`; Locate says that it needs two. Installed ESP-IDF v6.0 (EIM), flashed the rig on COM4. Added this PC to [[Workstations]].
+- **Playbooks:** firmware, verify, vault-conventions, wrap-up. Both bench projects build, L0 gate pass, `tools/validate.py` 0 problems. Lab tests: only the two symlink tests fail (Windows permission). The host tests in `test_host` were not run (no C compiler here). **Not tested on the board:** the USB link, SET gain, a recording, a tap on CH2.
+- **Rig fault:** 16 % of the samples lost to ADC checksum errors on the old firmware, 18 % on the new, 24 % after the wires were reseated. New high flag F-261229-8cad (F-261229-d9c4 was the first version of it).
+- **Decided with the team:** Kaszti: one geophone on CH2, recorded bare, without the case; ESP-IDF installed here and one flash by Claude; the wiring is fixed at the company.
+- **Left open:** the rig fault; whether `CLAUDE.md` should say one geophone for the bench rig (asked, not answered); the retro is due. Code commit `0fafff5`, this vault commit after it; Kaszti approved both and the push.
+- **Next session should:** follow "Now" in the Handoff: repair the wiring, get `lost=0`, tap test, then record.
