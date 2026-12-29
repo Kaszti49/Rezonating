@@ -1,0 +1,43 @@
+1. Parts: one valid solid each
+  RZ-C-001 alap              ok  solids=1 size=56.00 x 56.00 x 36.00 mm  mass=181.7 g
+  RZ-C-002 felso-haz         ok  solids=1 size=56.00 x 56.00 x 28.00 mm  mass=35.0 g
+  RZ-C-003 fenygyuru         ok  solids=1 size=36.80 x 36.80 x 9.40 mm  mass=2.5 g
+  RZ-C-004 nyomogomb         ok  solids=1 size=29.10 x 30.05 x 8.00 mm  mass=2.6 g
+  RZ-C-005 nyak-tarto        ok  solids=1 size=50.20 x 48.80 x 6.10 mm  mass=4.0 g
+  RZ-C-006 geofon-leszorito  ok  solids=1 size=44.40 x 43.54 x 4.40 mm  mass=5.2 g
+  RZ-C-007 lab               ok  solids=1 size=8.00 x 8.00 x 9.03 mm  mass=1.5 g
+2. Overlaps between parts in the assembled position (mm3; threads, inserts and the rod's press fit are expected)
+  expected RZ-C-001 / foot 90: 22.75
+  expected RZ-C-001 / foot 210: 22.75
+  expected RZ-C-001 / foot 330: 22.75
+3. Overlaps with the board and its parts (KiCad STEP)
+  100 board solids checked, 0 clashes (control: board pushed 1 mm down gives 1 clashes, must not be 0)
+4. Metal to the antenna (Espressif asks for 15 mm)
+   14.4 mm  M2.5x8 10  UNDER 15
+   14.4 mm  M2.5x8 170  UNDER 15
+   14.6 mm  insert 30  UNDER 15
+   14.6 mm  insert 150  UNDER 15
+   15.6 mm  RZ-C-001
+   15.7 mm  M3x12 main 30
+   15.7 mm  M3x12 main 150
+   16.1 mm  geophone
+   16.6 mm  M3x10 clamp 180
+   16.6 mm  M3x10 clamp 0
+   22.4 mm  M3x10 clamp 215
+   22.4 mm  M3x10 clamp 325
+   26.6 mm  M2.5x8 230
+   26.6 mm  M2.5x8 310
+   33.0 mm  insert 270
+   33.8 mm  M3x12 main 270
+   45.8 mm  foot 90
+   50.8 mm  foot 210
+   50.8 mm  foot 330
+5. Button: press of the cap until things touch
+  0.20 mm down: free
+  0.60 mm down: free
+  1.00 mm down: free
+  1.19 mm down: free
+6. Assembly path: light ring, board and retainer go up into the housing
+  checked at 3, 8, 14 and 20 mm
+Mass of the made parts 235 g, with the 74 g geophone about 309 g (board and screws extra)
+RESULT: OK

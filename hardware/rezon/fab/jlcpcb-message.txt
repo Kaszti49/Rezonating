@@ -1,0 +1,21 @@
+Subject: DFM review before ordering: 4-layer round PCB, 34.5 mm, assembled on both sides
+
+Hello,
+
+We would like your engineers to review a small prototype board before we place an order. The files are attached.
+
+Board: 4 layers, FR-4, 1.6 mm, round (34.5 mm) with one flat side. 1 oz outer copper, ENIG finish. Minimum track 0.15 mm, spacing 0.12 mm, via 0.5 mm with 0.2 mm hole. 51 SMD parts, on both sides.
+
+On your website we got a quote for 5 boards with 2 assembled: Standard PCBA, both sides, edge rails added by JLCPCB, USD 166.67 before shipping.
+
+Please tell us:
+1. Do you see any problem in the Gerber files, drill files or stack-up?
+2. Are the edge rails that you add suitable for this round board with parts on both sides? How are they removed, and is there a risk for the parts near the edge?
+3. The ESP32-S3-MINI-1 antenna extends past the flat edge of the board, and the USB-C connector extends past the round edge. Is that a problem for assembly with the edge rails?
+4. Do you see any problem with the small packages: ADS131M02 (WQFN-20, 0.4 mm pitch) and TPS7A2030 (X2SON-4, 1 x 1 mm)?
+5. Your website marks the WS2812B-2020-V6 LED (C52917434) as difficult to process and says it will be reviewed. Is an extra option or fee needed?
+6. Are the part positions and rotations in the CPL file correct?
+
+This is a request for review only. Please do not start production.
+
+Thank you

@@ -1,0 +1,8 @@
+Reply from JLCPCB (Frank), received 2026-12-17, to jlcpcb-message.txt. Summary, not the full mail:
+
+1. Files and stack-up: not reviewed by mail. Order on the website with "Review Before Payment"; engineers then review Gerbers, drills and specs.
+2. Edge rails: choose the "Depaneling Service" in the PCBA order if they should remove the rails; engineers pick the panel and depaneling method.
+3. Parts past the board edge (ESP32-S3-MINI-1 antenna, USB-C): only with Standard PCBA (we have it); engineers will check them against the rails during review.
+4. ADS131M02 (WQFN-20, 0.4 mm) and TPS7A2030 (X2SON-4, 1 x 1 mm): both supported.
+5. WS2812B-2020-V6 (C52917434): extra handling or fee known only after the order is submitted and reviewed.
+6. Positions and rotations: not checked now. Choose "Confirm Parts Placement" to check every part's position and rotation before assembly.

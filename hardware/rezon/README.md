@@ -76,6 +76,7 @@ GPIO 0, 3, 45 and 46 set the boot mode, so nothing drives them (GPIO 0 has a pul
 | `3d/rezon-revB.step`, `.glb` | The 3D model, geophone included. The `.glb` is not in git (11 MB); export it again from KiCad |
 | `3d/*.step` (other files) | Simple bodies for parts KiCad has no model for |
 | `rezon-revB-muszaki-leiras-hu.pdf` | Technical description for technicians, in Hungarian. Its cover predates Viktor's approval of revision B |
+| `case/` | CNC case, revision A: parametric model, STEP files, Hungarian drawing set for the machinist. Not made or tested yet; its README lists what to settle first |
 | `blender/` | Concept model of the finished product (case, board, geophone, cables) with labelled renders. The case is a concept, not a checked design. `build_rezon_concept.py` rebuilds it; its top comment says how |
 | `pins_expected.csv` | What each pin must connect to |
 | `scripts/check_netlist.py` | Compares the schematic with that table |
