@@ -152,6 +152,7 @@ def test_runner_endpoints_errors_and_starting_mid_recording(tmp_path):
         opts = client.get("/api/record/options").json()
         assert opts["protocols"] == [
             "walk-pass-v1",
+            "home-walks-v1",
             "locate-spots-v1",
             "stranger-pass-v1",
             "walk-pass-v2",

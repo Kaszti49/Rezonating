@@ -27,8 +27,15 @@ Server log: `%LOCALAPPDATA%\rzlab\serve.log`. The icon is drawn by `launcher\mak
 The first page: one **Connect** button that becomes the dashboard (radar, device health, session, heat map, vibration line,
 tested so far). It finds a plugged-in node by itself; without one it offers the simulation, which always says SIMULATION. The
 health ring counts checks that pass (link, sample rate, lost samples, geophone pair, case position; *save as reference* sets
-the last one). "Tested so far" reads the experiment notes (`50 Experiments/`), so no result is typed into the UI. The eight Lab
+the last one). "Tested so far" reads the experiment notes (`50 Experiments/`), so no result is typed into the UI. The nine Lab
 pages are under **Lab**, in three groups: Capture, Data, Test. API: `WEB_API.md` section 16.
+
+## Walks page
+
+Choose floor, footwear and pace and press **Record**: 3 s to get into place, then every walk past the device is counted and
+labelled, and the recording stops after the tenth. A high beep means go, a short one means "counted, walk back". The grid
+shows which of the 45 recordings of `docs/protocols/home-walks-v1.md` exist. The rule was tuned on one floor (in-sample): look
+at a few recordings of a new floor on the Review page. API: `WEB_API.md` section 17.
 
 ## Locate page
 

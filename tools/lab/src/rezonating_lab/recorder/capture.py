@@ -22,6 +22,8 @@ from pathlib import Path
 import numpy as np
 from rezonating_ml.io import WavWriter
 
+from ..core.timing import index_at_time
+
 QUEUE_PACKETS = 20000  # about 13 MB of adc_raw; disk stalls longer than ~13 minutes drop packets (counted)
 MAX_GAP_S = 600.0  # a jump larger than this in the sample index is a broken packet, not a loss to pad
 FLUSH_EVERY_S = 2.0
@@ -103,6 +105,13 @@ class StreamCapture:
             self.overflow_packets += 1
         else:
             self.queued_packets += 1
+
+    def dev_time_us(self, index: float) -> float | None:
+        """Node time of sample ``index``, from the packets that arrived so far (any thread)."""
+        first, t = self._pts_first[:], self._pts_t[:]  # copies: the device thread keeps appending
+        n = min(len(first), len(t))
+        a, b = np.array(first[:n], dtype=np.int64), np.array(t[:n], dtype=np.int64)
+        return index_at_time(b, a, index)  # the same local line, read the other way round
 
     # ------------------------------------------------------------------------------ writer thread
 

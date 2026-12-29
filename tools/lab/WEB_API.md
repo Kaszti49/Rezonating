@@ -523,6 +523,7 @@ Body (the session form). Unknown fields are refused.
 | `room` | string, 1-64 | required, same rule |
 | `floor` | string, max 40 | optional; no `;` or line breaks. Goes into the sidecar `notes` as `rzlab: floor=...` (the schema has no field) |
 | `surface` | string, max 120 | optional; written to every channel's `surface` |
+| `footwear` | string, max 40 | optional, e.g. `socks`; no `;` or line breaks. Goes into `notes` as `rzlab: footwear=...` |
 | `persons` | string[] | pseudonyms, each `^P\d+$`, unique, at most 12. Stored in `notes` as `persons=P1,P2`. If non-empty, marks may only use these |
 | `protocol` | string | default `walk-pass-v1`; must be one of `options.protocols` |
 | `streams` | `("adc_raw"\|"accel")[]` | default both (those the node has) |
@@ -1477,3 +1478,28 @@ zlab\` on Windows).
 [{set, right, same, wrong}]}]}`, oldest first, read from `50 Experiments/EXP-*.md`: the frontmatter, and the first table whose
 header is `Set | Right | Same | Wrong` (a `Total` row and rows without whole numbers are left out). `in_sample` is true when
 the note says "in-sample". Without a vault the list is empty. The Home page shows only these numbers and what the node reports.
+
+## 17. Walks
+
+One recording of one combination (floor, footwear, pace) that counts its own passes and stops after the last one
+(`recorder/walks.py`, protocol `home-walks-v1`). The recording starts with the call; the first 3 s (in sample time) are
+the time to get into place, in the file but without a label. After that every pass becomes a closed `walk` label with
+`src: "auto"`, the walker, pace and shoes, 0.5 s wider than its steps on both sides. After `target` passes the recording
+stops by itself: the result (9.7) has `ended_by: "all_passes"`.
+
+The rule: 5-80 Hz, the peak of every 50 ms over both channels, active above max(10 x the 20th percentile of the last 30 s,
+0.3 mV); 2 s without activity ends a pass; activity shorter than 0.95 s is ignored. The numbers come from one floor
+(2026-12-14), in-sample.
+
+| Call | Body | Answer |
+| --- | --- | --- |
+| `GET /api/walks` | | the view |
+| `GET /api/walks/recorded` | | `{recorded: [{session, floor, surface, footwear, pace, person, passes, simulated}]}`: the `home-walks-v1` sessions in the data root |
+| `POST /api/walks/start` | the session form (9.3) with exactly one of `persons`, `floor`, `surface` and `footwear` required, plus `shoes` (bool), `pace`, `target` (1-50, default 10). `protocol`, `streams` (`adc_raw`), `marker` and `runner` are fixed by the server | the view; errors as in 9.3 and 9.8 |
+| `POST /api/walks/stop` | | the result (9.7), with the passes counted so far; steps not counted yet get no label. `409 not_recording` |
+| `POST /api/walks/undo` | | removes the last counted pass and starts the 3 s again; the view. `409 nothing_to_undo` |
+
+The view is also the `walks` WebSocket event, sent about ten times a second while recording and in every snapshot:
+`{type: "walks", state: "off"|"countdown"|"recording"|"finishing"|"done"|"failed", session, target, done, go_in_s, in_pass,
+level_mv, threshold_mv, clipped, ignored, passes: [{id, n, start_s, walk_s, peak_mv, clipped}], form}`. `clipped` counts
+samples at full scale. A recording stopped with `POST /api/record/stop`, or by a lost link, ends here as `done` too.

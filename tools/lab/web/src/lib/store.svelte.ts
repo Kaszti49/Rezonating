@@ -19,6 +19,7 @@ import type {
 } from './types';
 import type { RigCheckView } from './rigcheck';
 import type { LocateCheckRow, LocateState, LocateStep, LocateWalker } from './locate';
+import type { WalksView } from './walks';
 
 const MAX_LOCATE_STEPS = 60;
 
@@ -139,6 +140,8 @@ class AppState {
   runner = $state.raw<RunnerView | null>(null);
   /** Latest rig check view (WEB_API.md section 11), from the `rigcheck` event or a rig check command's answer. */
   rigcheck = $state.raw<RigCheckView | null>(null);
+  /** Walks page state (WEB_API.md section 17), from the `walks` event. */
+  walks = $state.raw<WalksView | null>(null);
   /** Locate page state (WEB_API.md section 15), from the `locate` event or a Locate command's answer. */
   locate = $state.raw<LocateState | null>(null);
   /** Located steps, newest last (`locate_step` events; the Locate page seeds it from GET /api/locate). */
@@ -345,6 +348,9 @@ class AppState {
       case 'locate':
         this.locate = m as LocateState;
         break;
+      case 'walks':
+        this.walks = m as WalksView;
+        break;
       case 'locate_walker':
         this.locateWalker = m as LocateWalker;
         break;
@@ -382,7 +388,7 @@ class AppState {
       void this.loadMarks();
     }
     const wasActive = prev != null && prev.state !== 'idle';
-    if (wasActive && r.state === 'idle' && r.last && !this.stopRequested) {
+    if (wasActive && r.state === 'idle' && r.last && !this.stopRequested && r.last.ended_by !== 'all_passes') {
       // Nobody on this page pressed Stop (link lost, or another tab): say so; the Record page shows the result.
       const why =
         r.last.ended_by === 'link_lost'

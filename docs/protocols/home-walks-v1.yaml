@@ -1,0 +1,17 @@
+# Machine-readable home-walks-v1 (the human version is home-walks-v1.md; keep the two in step).
+# The Lab's Walks page records it: it counts the passes itself and does not use the runner. The one step below only
+# describes a recording; pace, shoes and footwear come from the page. Format: see the header of walk-pass-v1.yaml.
+format: 1
+protocol: home-walks-v1
+title: Ten passes per floor, footwear and pace
+pack: footstep-id
+doc: home-walks-v1.md
+labels: [silence, walk]
+steps:
+  - for_each_person:
+      - id: ten-passes
+        kind: passes
+        label: walk
+        passes: 10
+        fills: {person: $person}
+        instructions: Walk the 4 m line once, stop past the end mark, stand still until the beep; the next pass walks back.

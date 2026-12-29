@@ -27,6 +27,7 @@ from ..core.timing import ClockMap, index_at_time
 
 KEY_ALLOWANCE_MS = 12.0
 PHONE_ALLOWANCE_MS = 10.0
+AUTO_ALLOWANCE_MS = 50.0  # an edge found in the signal: one block of the pass finder (walks.py)
 
 
 @dataclass

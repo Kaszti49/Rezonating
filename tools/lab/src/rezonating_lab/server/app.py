@@ -23,6 +23,7 @@ from ..core import view
 from ..core.ringbuf import SampleRing
 from ..recorder.config import LabConfig, load_config
 from ..recorder.recording import RecordError, Recorder
+from ..recorder.walks import WalkSession
 from .device import ConnectSpec, DeviceError, DeviceManager, stream_mask_of
 from .ports import list_serial_ports
 from .bench_routes import register_bench_routes
@@ -36,6 +37,7 @@ from .rigcheck import RigChecks
 from .review_routes import register_review_routes
 from .rigcheck_routes import register_rigcheck_routes
 from .security import LoopbackGuard
+from .walk_routes import register_walk_routes
 
 STATIC_DIR = Path(__file__).resolve().parents[1] / "static"
 
@@ -45,7 +47,7 @@ DTYPE_I32 = 0
 HEADER = struct.Struct("<BBBBHHQI")
 HEADER_LEN = HEADER.size  # 20
 BROADCAST_PERIOD_S = 0.05  # ~20 Hz
-LOCATE_PERIOD_S = 0.1  # the Locate page's step finder runs this often
+LOCATE_PERIOD_S = 0.1  # the Locate page's step finder and the Walks page's pass finder run this often
 MAX_FRAMES_PER_MESSAGE = 8192
 MAX_MESSAGES_PER_TICK = 256
 CLIENT_QUEUE_MAX = 600
@@ -195,6 +197,7 @@ def create_app(
     rig = RigChecks(mgr, cfg, recording=lambda: rec.active)
     rec.rig_running = lambda: rig.running
     loc = Locator(mgr, cfg.config_path.parent / "locate.json" if cfg.config_path is not None else None)
+    walks = WalkSession(mgr, rec)
     hub = Hub()
 
     async def broadcaster() -> None:
@@ -217,6 +220,14 @@ def create_app(
             except Exception as exc:  # noqa: BLE001 - a Locate bug must not take the server down; it is logged
                 mgr.host_log(f"locate: {type(exc).__name__}: {exc}", 2)
 
+    async def walk_counter() -> None:
+        while True:
+            await asyncio.sleep(LOCATE_PERIOD_S)
+            try:
+                await asyncio.to_thread(walks.tick)
+            except Exception as exc:  # noqa: BLE001 - the recording goes on; it is logged
+                mgr.host_log(f"walks: {type(exc).__name__}: {exc}", 2)
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         loop = asyncio.get_running_loop()
@@ -234,7 +245,9 @@ def create_app(
         loc_state.pop("recent")
         mgr.publish(loc_state)
         task = loop.create_task(broadcaster())
+        mgr.publish(walks.view())
         loc_task = loop.create_task(locator())
+        walk_task = loop.create_task(walk_counter())
         auto: asyncio.Task | None = None
         if initial_connect is not None:
 
@@ -250,6 +263,7 @@ def create_app(
         finally:
             task.cancel()
             loc_task.cancel()
+            walk_task.cancel()
             if auto is not None:
                 auto.cancel()
             await asyncio.to_thread(rig.close)
@@ -267,6 +281,7 @@ def create_app(
     app.state.recorder = rec
     app.state.rigcheck = rig
     app.state.locator = loc
+    app.state.walks = walks
     app.state.lab_config = cfg
     app.state.hub = hub
     app.state.static_dir = static_dir
@@ -499,6 +514,7 @@ def create_app(
     register_bench_routes(app, cfg, mgr)
     register_experiment_routes(app, cfg)
     register_locate_routes(app, loc, lambda: cfg.data_root)
+    register_walk_routes(app, walks, cfg)
     register_home_routes(app, cfg)
 
     # ----------------------------------------------------------------------------------- WebSocket
@@ -582,7 +598,7 @@ def create_app(
 
 async def _send_snapshot(websocket: WebSocket, mgr: DeviceManager) -> None:
     st = mgr.state()
-    for kind in ("connection", "hello", "config", "status", "recording", "runner", "rigcheck", "locate"):
+    for kind in ("connection", "hello", "config", "status", "recording", "runner", "rigcheck", "locate", "walks"):
         if kind in st:
             await websocket.send_text(json.dumps(st[kind], separators=(",", ":"), allow_nan=False))
 

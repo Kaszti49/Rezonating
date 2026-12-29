@@ -11,9 +11,10 @@
   import ExperimentsPage from './components/ExperimentsPage.svelte';
   import BenchPage from './components/BenchPage.svelte';
   import LocatePage from './components/LocatePage.svelte';
+  import WalksPage from './components/WalksPage.svelte';
   import { app } from './lib/store.svelte';
 
-  type Path = '/' | '/live' | '/device' | '/record' | '/review' | '/datasets' | '/experiments' | '/bench' | '/locate';
+  type Path = '/' | '/live' | '/device' | '/record' | '/review' | '/datasets' | '/experiments' | '/bench' | '/locate' | '/walks';
   const LATER: string[] = [];
   const GROUPS: { name: string; pages: { path: Path; label: string }[] }[] = [
     {
@@ -22,6 +23,7 @@
         { path: '/live', label: 'Live' },
         { path: '/device', label: 'Device' },
         { path: '/record', label: 'Record' },
+        { path: '/walks', label: 'Walks' },
       ],
     },
     {
@@ -51,6 +53,7 @@
     if (p.startsWith('/bench')) return '/bench';
     if (p.startsWith('/experiments')) return '/experiments';
     if (p.startsWith('/locate')) return '/locate';
+    if (p.startsWith('/walks')) return '/walks';
     if (p.startsWith('/live')) return '/live';
     return '/';
   }
@@ -153,6 +156,8 @@
         <ExperimentsPage />
       {:else if path === '/locate'}
         <LocatePage />
+      {:else if path === '/walks'}
+        <WalksPage />
       {:else}
         <RecordPage />
       {/if}

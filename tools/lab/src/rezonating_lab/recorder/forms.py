@@ -82,6 +82,7 @@ class SessionForm(BaseModel):
     room: str = Field(min_length=1, max_length=64)
     floor: str | None = Field(default=None, max_length=40, description="floor covering/level; goes into notes")
     surface: str | None = Field(default=None, max_length=120, description="e.g. laminate on concrete slab")
+    footwear: str | None = Field(default=None, max_length=40, description="e.g. socks; goes into notes")
     persons: list[str] = Field(default_factory=list, max_length=MAX_PERSONS, description="pseudonyms P1, P2, ...")
     protocol: str = Field(default=DEFAULT_PROTOCOL, min_length=1, max_length=64)
     streams: list[Literal["adc_raw", "accel"]] | None = Field(default=None, description="omit = adc_raw and accel")
@@ -130,7 +131,7 @@ class SessionForm(BaseModel):
             raise ValueError("notes may not start a line with 'rzlab:' (the lab writes those lines itself)")
         return v
 
-    @field_validator("floor", "surface")
+    @field_validator("floor", "surface", "footwear")
     @classmethod
     def _no_separators(cls, v: str | None) -> str | None:
         if v is not None and any(c in v for c in ";\r\n"):

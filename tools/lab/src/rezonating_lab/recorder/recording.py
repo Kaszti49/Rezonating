@@ -486,6 +486,31 @@ class Recorder:
         self._notify()
         return {"action": action, "mark": view}
 
+    def mark_span(self, stream: str, i0: int, i1: int, tags: LabelOverrides) -> dict:
+        """Add a closed label for samples ``[i0, i1)`` of ``stream`` (absolute indices), found in the signal."""
+        with self._lock:
+            if self.state != "recording" or self.form is None:
+                raise RecordError("not_recording", "No recording is running.")
+            if self.labels.open_mark() is not None:
+                raise RecordError("mark_open", "A mark is already open; end it first.")
+            self._check_listed(tags.label or "", self.form.protocol)
+            cap = next(p.cap for p in self._plans.values() if p.stream["name"] == stream)
+            edges = []
+            for i in (i0, i1):
+                t_dev = cap.dev_time_us(i)
+                host = float(self.mgr.host_us())
+                for _ in range(2):  # the clock offset drifts slowly: look it up at the time it gives
+                    off = self.mgr.clock_map.offset_at(host)
+                    if t_dev is None or off is None:
+                        raise RecordError("no_clock", "The node's clock is not known yet.")
+                    host = t_dev - off.offset_us
+                edges.append(lab.Edge("auto", host, host, None, lab.AUTO_ALLOWANCE_MS))
+            self.labels.start(edges[0], tags.label or "", tags.person, tags.pace, tags.shoes)
+            view = self._mark_view(self.labels.end(edges[1]))
+        self.mgr.publish({"type": "label", "action": "end", "mark": view, "n_labels": len(self.labels)})
+        self._notify()
+        return view
+
     # ----------------------------------------------------------------------------- protocol runner
 
     def _make_runner(self, protocol: str, persons: list[str]) -> ProtocolRunner:
@@ -831,13 +856,14 @@ class Recorder:
                 self.labels.end(self._edge(open_mark.start.src, now, None))
                 self._closed_at_stop += 1
 
-    def stop(self) -> dict:
+    def stop(self, ended_by: str = "stop") -> dict:
         """Stop recording and write the files. Returns the result (also in ``status()['last']``)."""
         with self._lock:
             if self.state in ("stopping", "finalizing"):
                 wait = True
             elif self.state == "recording":
                 self.state = "stopping"
+                self._ended_by = ended_by
                 wait = False
             else:
                 raise RecordError("not_recording", "No recording is running.")

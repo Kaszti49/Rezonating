@@ -141,6 +141,8 @@ def notes_text(
     values: dict[str, str] = {"frames": str(frames), "rate_source": rate_source}
     if form.floor:
         values["floor"] = form.floor.strip()
+    if form.footwear:
+        values["footwear"] = form.footwear.strip()
     if form.persons:
         values["persons"] = ",".join(form.persons)
     values.update(extra)
