@@ -297,6 +297,19 @@ Append-only. Newest at the bottom. One entry per Claude session.
 - **Left open:** the PDF cover still says revision B is not reviewed (regenerate it); in the cutaway render the "Board ledges" leader ends on the USB plug (the exploded view is right); which SM-24 terminal is + is not checked; the retro.
 - **Next session should:** run the retro, then assembly panel, stock and prices, order files.
 
+## 2026-12-16 (desktop-db0e1qv, off day, Rezon case for CNC)
+- **Did:** designed the machinable Rezon case, revision A ([[Make the Rezon case]]): seven made parts as a parametric model (`hardware/rezon/case/rezon_case.py`), checked against the board's 3D model, 11 Hungarian A3 drawing sheets and the STEP files, zipped for the machinist. Proposed [[D-037 Rezon case is an aluminium base with a POM top]].
+- **Playbooks:** research, vault-conventions, verify (fit report OK with 0 clashes and a control that does clash; 83 written dimensions equal the drawn distance; STEP files read back with equal volumes; every sheet looked at; the L0 gate has no checks for `hardware/`), wrap-up. No new flags.
+- **Decided with the team:** Kaszti: aluminium base with a plastic top; three hidden screws from below; steel feet if they are best for the geophone.
+- **Left open:** the real size of the SM-24, the M3 insert, Wi-Fi range in the closed case, feet on carpet, the quote; the retro. Nothing committed.
+- **Next session should:** run the retro, put the measured SM-24 into the model, regenerate the drawings and the ZIP.
+
+## 2026-12-16 (desktop-db0e1qv, off day, geophone bore confirmed)
+- **Did:** marked the 25.5 mm geophone bore as final in the drawing notes after Kaszti's check, regenerated the PDF and the ZIP. No geometry changed.
+- **Decided with the team:** Kaszti: the 25.5 mm bore stays.
+- **Left open:** the height of the SM-24 (drawn depth 32.5 assumes 32 mm); the rest as in the entry above.
+- **Next session should:** run the retro; change the depth only if the height isn't 32 mm.
+
 ## 2026-12-25 (desktop-o8pjtu7, off-day, retro)
 - **Did:** retro [[2026-W52]] on the three corrections of 2026-12-14: [[P-006 Rules for guiding a live recording]] (new section in the `ml-training` playbook) and [[P-007 Resolved notes do not call a retro]] (`ledger.py` and its test), both applied. Wrote down why a built-in UPS is not a good idea and what to do instead: [[Offline alert instead of a built-in UPS]].
 - **Playbooks:** retro, verify PASS (`.claude/tests` 23 tests OK, L0 gate pass, vault schema 0 errors), wrap-up. Resolved F-261214-63e8, F-261214-323b, F-261214-87d1 and F-261215-697a; no new flags.

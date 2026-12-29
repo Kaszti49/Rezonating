@@ -7,12 +7,16 @@ updated: 2026-12-25
 **Read this first every session.** It's the current state in under a page. Rewrite it at the end of each session; don't append.
 
 ## Where we are (2026-12-25)
+**Rezon case** ([[Make the Rezon case]], `hardware/rezon/case/README.md`)
+- Kaszti found a machinist (milling, turning). Revision A is ready to send: `hardware/rezon/case/out/rezon-burkolat-RZ-C-revA.zip` (11 Hungarian A3 sheets, STEP files). Aluminium base, POM top, three hidden screws, three steel feet ([[D-037 Rezon case is an aluminium base with a POM top]], proposed). 0 clashes with the board model; nothing made or tested.
+- **Before machining:** the 25.5 mm geophone bore is confirmed by Kaszti; still confirm the SM-24's height (drawn depth 32.5 assumes 32), choose the M3 insert, one sample set first.
+
 **Rezon board** ([[Design the Rezon board]], `hardware/rezon/README.md`)
 - Vision confirmed by Kaszti: Rezonating is the brand, **Rezon** the product: one geophone, fall + person ID, no localization, USB-C powered, light ring, "I'm OK" button, notification and call over Wi-Fi. D-034 and D-035 are proposed.
 - **Revision B approved by Viktor, layout included** (reported by Kaszti). Round, 34.5 mm, 4 layers, 60 parts; ERC 0, DRC 0 errors and 2 explained warnings. Nothing ordered, no hardware tested.
 - **For technicians:** `hardware/rezon/rezon-revB-muszaki-leiras-hu.pdf` (Hungarian, 21 pages, read and OK'd by Kaszti). Its cover still says B is not reviewed: regenerate it (source HTML was in the desktop scratchpad, not in git).
 - **Concept product model:** `hardware/rezon/blender/` (Blender 5.1): graphite case with copper-tone ring, the real board, geophone, wires, USB-C cable and charger; frame 10 assembled, 60 exploded; scene property `cutaway`; six renders. The case is a concept, not a checked design.
-- Not done: assembly panel, stock and prices, order files, a real case design.
+- Not done: assembly panel, stock and prices, order files.
 
 **Person ID** ([[footstep-id]])
 - Kaszti reports **over 85 % live**, P1 and P2 in turns ([[EXP-008 Enrolled on the spot, taking turns]]). **Unclear:** the ep-laptop note says both enrolment sets were deleted, no `footprint.json` existed, and slow walks read too fast a cadence. Ask which came first.
@@ -22,9 +26,9 @@ updated: 2026-12-25
 ## Next up
 | Who | What |
 | --- | --- |
-| Kaszti | Say which run the 85 % comes from; copy `footprint_check.jsonl`, `footprint_enrol.jsonl`, `footprint.json`, `pace.json` from `%APPDATA%\rzlab\` on the ep-laptop. Accept or change D-034, D-035, D-036. Day 2 date, consent forms, strangers. Decide about `RezonFallDetector` on pc-10 |
+| Kaszti | Confirm the SM-24's height and send the case ZIP for a quote. Say which run the 85 % comes from; copy `footprint_check.jsonl`, `footprint_enrol.jsonl`, `footprint.json`, `pace.json` from `%APPDATA%\rzlab\` on the ep-laptop. Accept or change D-034 to D-037. Day 2 date, consent forms, strangers. Decide about `RezonFallDetector` on pc-10 |
 | Viktor | Firmware twins of `footstep_v2` and `walk_v1` (`ml/tests/vectors/`); README pin map; review `firmware/rig-s3`. Check which SM-24 terminal is + (the Blender model doesn't claim it) |
-| Claude | Retro 2026-W52 is done (P-006, P-007 applied). Next: assembly panel, stock and prices, order files (a person approves the order); regenerate the PDF cover. Fill in EXP-008; on day 2 score the unchanged model first |
+| Claude | Retro 2026-W52 is done (P-006, P-007 applied). If the SM-24 isn't 32 mm high, change the case depth. Next: assembly panel, stock and prices, order files (a person approves the order); regenerate the PDF cover. Fill in EXP-008; on day 2 score the unchanged model first |
 
 ## Open questions
 - Offline alert instead of a built-in UPS: parked by Viktor ([[Offline alert instead of a built-in UPS]]); tell Kaszti.
