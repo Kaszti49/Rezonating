@@ -65,6 +65,11 @@ def test_slow_steps_stay_one_pass():
     assert len(got) == 1
 
 
+def test_one_geophone_counts_the_same_passes():
+    x = signal(20, walk(5) + walk(12))
+    assert len(run(x[:, :1])[1]) == len(run(x)[1]) == 2
+
+
 def test_a_single_thump_is_not_a_pass():
     f, got = run(signal(20, [5.0, 9.0, 9.4]))
     assert got == [] and f.ignored == 2

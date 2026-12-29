@@ -183,6 +183,7 @@ export function deviceChecks(status: StatusEvent | null, locate: LocateState | n
       : { id: 'loss', label: 'Data lost', state: lost === 0 ? 'ok' : 'warn', detail: lost.toLocaleString('en') },
   );
   const h = locate?.health ?? null;
+  if (h?.one_geophone) return out; // nothing to compare, and no case whose position could move
   out.push(
     h === null || h.agree === null
       ? { id: 'pair', label: 'Sensors agree', state: 'wait', detail: 'needs 5 steps' }

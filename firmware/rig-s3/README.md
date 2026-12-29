@@ -1,8 +1,9 @@
 # rig-s3: bench recording firmware for the ESP32-S3 rig
 
 **Bench-only.** It lets the Rezonating Lab (`tools/lab`, `rzlab serve`) record footsteps from the OTIO rig:
-ESP32-S3 DevKit + ADC 15 Click (ADS131M02 + LTC6903) + two SM-24 geophones, wired as in
-`hardware/case-v1/Rezon_Wiring_Guide_OTIO.html`. It is not the node firmware (`firmware/main`), and it replaces the
+ESP32-S3 DevKit + ADC 15 Click (ADS131M02 + LTC6903) + **one SM-24 geophone** (D-034, since 2026-12-29) on the Click's
+**CH2** screw terminal; the other wires are as in `hardware/case-v1/Rezon_Wiring_Guide_OTIO.html`.
+It is not the node firmware (`firmware/main`), and it replaces the
 hackathon fall sketch on the board (that sketch can be flashed back with arduino-cli).
 
 There is no code here: the project builds the bring-up sources in `../bringup-esp32/main` for the ESP32-S3.
@@ -17,9 +18,10 @@ sample counters are described in `../bringup-esp32/README.md`.
 | Text report | UART0, stops for good when the link starts | UART0 (the **UART/COM** USB-C port), keeps running |
 | Link (rzlab) | UART0, 115200, `adc_dec` only | native **USB** port (USB-Serial/JTAG, `303A:1001`), `adc_raw` 2 kSPS + `adc_dec` 1 kSPS |
 
-`adc_raw` is what the Lab records (D-020); `adc_dec` feeds the live view. ADC channel 0 is the Click's **CH1**
-screw terminal (geophone 1), channel 1 is **CH2** (geophone 2). On 2026-11-23 the two geophones read with opposite
-polarity (see the daily note); the firmware sends the codes as they are.
+`adc_raw` is what the Lab records (D-020); `adc_dec` feeds the live view. Both streams have **one channel**: link channel
+0 is ADC channel 1, the Click's **CH2** screw terminal. ADC channel 0 (CH1) is powered down. For a geophone on CH1, set
+`RIG_ADC_CH` to 0 in `../bringup-esp32/main/rig.h` and build again. Recordings made before 2026-12-29 have two channels
+(0 = CH1, 1 = CH2, opposite polarity). The firmware sends the codes as they are.
 
 ## Build and flash
 
@@ -42,11 +44,11 @@ Flashing needs a person at the board. If the flash does not start, hold BOOT, ta
    `idf.py -p COM40 monitor`: check `[ADC] ID ... PASS`, the `[RATE]` line (measured rate, record it) and `lost=0` on
    the `[STAT]` lines. The Lab shows the rate and the loss counters too.
 3. Start the Lab on the USB port: `rzlab serve --connect serial:COMx`, then open http://127.0.0.1:8765. Live shows
-   both geophones; Record writes `adc_raw` sessions and runs the walk-pass protocol (`tools/lab/README.md`).
+   the geophone; Record writes `adc_raw` sessions and runs the walk-pass protocol (`tools/lab/README.md`).
 
 ## Not yet confirmed on the board (first run)
 
 - The ROM print channel to USB-Serial/JTAG is switched off when the link starts (PROTOCOL.md 1, "Console").
-- USB throughput: both streams together are about 20 kB/s. `win_link` in STATUS counts anything the link could
+- USB throughput: both streams together are about 12 kB/s. `win_link` in STATUS counts anything the link could
   not hand over; it should stay 0.
 - The measured sample rate (LTC6903, up to 1.65 % off): read it from `[RATE]` or the Lab's rate column.

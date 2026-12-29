@@ -133,8 +133,8 @@ PC ignores unknown node → PC types and counts them.
 
 | id | Name | Channels | Nominal rate | Bits | Clock |
 | --- | --- | --- | --- | --- | --- |
-| 0 | `adc_raw` | 2 (ADS131M02) | 2000 | 24 | 0 = LTC6903 |
-| 1 | `adc_dec` | 2 | 1000 (FIR + ÷2, D-016) | 24 | 0 = LTC6903 |
+| 0 | `adc_raw` | 1 or 2 (ADS131M02): the geophones in use | 2000 | 24 | 0 = LTC6903 |
+| 1 | `adc_dec` | as `adc_raw` | 1000 (FIR + ÷2, D-016) | 24 | 0 = LTC6903 |
 | 2 | `accel` | 3 (ADXL355 x, y, z) | 2000 | 20 | 1 = ADXL355 |
 
 Clock codes: 0 `ltc6903`, 1 `adxl355`, 2 `crystal`.
@@ -284,7 +284,7 @@ with `rezonating_ml` on its own `adc_raw` channel 0 (README, phase 1).
 
 | Key | Type | Values |
 | --- | --- | --- |
-| `adc.gain.0`, `adc.gain.1` | i32 | 1, 2, 4, …, 128 |
+| `adc.gain.0`, `adc.gain.1` (stream channel; `.1` only on a two-channel node) | i32 | 1, 2, 4, …, 128 |
 | `accel.range_g` | i32 | 2, 4, 8 |
 | `wifi.ssid`, `wifi.pass` | str8 | USB only; stored in NVS |
 | `pair.key` | blob16 | 16 bytes; USB only; stored in NVS |

@@ -78,10 +78,13 @@ export const FOOTWEAR = [
 ];
 export const PACES: WalkPace[] = ['slow', 'normal', 'fast'];
 export const TARGET = 10;
-/** The geophones' places in the rig case (docs of 2026-12-14): 123 mm apart, right one first. */
-export const SENSORS: SensorEntry[] = [
+/** One bare geophone, no case (since 2026-12-29): it is the origin, and the line runs 1 m in front of it. */
+const ONE: SensorEntry[] = [{ stream: 'adc_raw', ch: 0, position_m: [0, 0], mount: 'bare' }];
+/** Two geophones in the rig case (docs of 2026-12-14): 123 mm apart, right one first. Still what the simulator is. */
+const TWO: SensorEntry[] = [
   { stream: 'adc_raw', ch: 0, position_m: [0.0615, 0] },
   { stream: 'adc_raw', ch: 1, position_m: [-0.0615, 0] },
 ];
+export const sensorsFor = (nCh: number): SensorEntry[] => (nCh === 1 ? ONE : TWO);
 /** x2 (600 mV full scale) did not clip fast boots on 2026-12-14; x8 and x16 did. */
 export const GAIN = 2;

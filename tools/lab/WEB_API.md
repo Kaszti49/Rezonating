@@ -1487,7 +1487,7 @@ the time to get into place, in the file but without a label. After that every pa
 `src: "auto"`, the walker, pace and shoes, 0.5 s wider than its steps on both sides. After `target` passes the recording
 stops by itself: the result (9.7) has `ended_by: "all_passes"`.
 
-The rule: 5-80 Hz, the peak of every 50 ms over both channels, active above max(10 x the 20th percentile of the last 30 s,
+The rule: 5-80 Hz, the peak of every 50 ms over the node's geophone channels, active above max(10 x the 20th percentile of the last 30 s,
 0.3 mV); 2 s without activity ends a pass; activity shorter than 0.95 s is ignored. The numbers come from one floor
 (2026-12-14), in-sample.
 

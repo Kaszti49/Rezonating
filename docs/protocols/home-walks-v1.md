@@ -20,7 +20,10 @@ In the sidecar: the covering is `channels[].surface`, the level and the footwear
 
 ## Setup, on every floor
 
-- The device on the floor and a straight 4 m line taped **1.0 m in front of it**, centred on it, as in `walk-pass-v2`.
+- **One bare SM-24, no case** (since 2026-12-29), on the Click's CH2 terminal. It stands **upright on the floor itself**, not
+  on a desk, held the same way every time. The board and the cable lie loose beside it, not touching it. The sidecar
+  says `mount: bare` and position `[0, 0]`.
+- A straight 4 m line taped **1.0 m in front of the geophone**, centred on it, as in `walk-pass-v2`.
 - The same gain for the whole set (x2 did not clip fast boots on 2026-12-14).
 - Nobody else walks on that floor while it records.
 

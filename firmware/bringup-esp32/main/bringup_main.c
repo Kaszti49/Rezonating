@@ -91,14 +91,17 @@
  * STATUS RESET flag), WLENGTH 01b (24 bit), TIMEOUT 1, DRDY_SEL 00b (most lagging), DRDY_HiZ 0 (driven
  * high), DRDY_FMT 0 (level: low until data are read). */
 #define ADC_MODE_VAL   0x0110u
-/* CLOCK (8.6.4, Table 8-17): CH1_EN 1, CH0_EN 1, TBM 0, OSR 100b = 2048, PWR 10b = high-resolution.
+/* CLOCK (8.6.4, Table 8-17): CH1_EN [9], CH0_EN [8] (only the channels in use), TBM 0, OSR 100b = 2048, PWR 10b =
+ * high-resolution.
  * fDATA = fMOD / OSR = (fCLKIN / 2) / OSR (8.3.7, Eq. 5) = 4.096 MHz / 2048 = 2000 SPS. */
 #define ADC_OSR        2048u
-#define ADC_CLOCK_VAL  0x0312u
+#define ADC_CLOCK_VAL  ((uint16_t)((RIG_ADC_CH_MASK << 8) | 0x0012u))
 /* GAIN1 (8.6.5, Table 8-18): PGAGAIN1[6:4] = PGAGAIN0[2:0] = log2(gain): 111b = 128 (classic rig, 0x0077),
- * 010b = 4 (ESP32-S3 rig, 0x0022). rig.h gives the reason for each. */
+ * 010b = 4 (ESP32-S3 rig: 0x0020, ADC channel 1 only). rig.h gives the reason for each. */
 #define ADC_GAIN       RIG_ADC_GAIN
-#define ADC_GAIN1_VAL  ((uint16_t)((RIG_ADC_GAIN_CODE << 4) | RIG_ADC_GAIN_CODE))
+#define ADC_GAIN1_VAL                                                     \
+    ((uint16_t)(((RIG_ADC_CH_MASK & 2u) ? RIG_ADC_GAIN_CODE << 4 : 0u) | \
+                ((RIG_ADC_CH_MASK & 1u) ? RIG_ADC_GAIN_CODE : 0u)))
 
 #define ADC_NOMINAL_SPS 2000.0
 #define ADC_WORD_BYTES  3                       /* 24-bit words (WLENGTH 01b) */
@@ -150,7 +153,7 @@ typedef struct {
     uint64_t tot_drains;   /* left-over frames read and dropped (rz_drdy.h): frames with no edge of their own */
     uint64_t tot_spi_err;  /* spi_device_polling_transmit failed: sample lost */
     uint64_t tot_crc_err;  /* output CRC mismatch: sample lost (its STATUS and data are not trusted) */
-    uint64_t tot_no_flag;  /* STATUS had DRDY0/DRDY1 clear: data may be stale */
+    uint64_t tot_no_flag;  /* STATUS had DRDYn clear for a channel in use: data may be stale */
     uint64_t tot_timeouts; /* no DRDY for 100 ms */
     uint64_t tot_dev_reset;/* STATUS RESET bit came back: the ADC reset itself */
     uint64_t tot_resyncs;  /* late reads that drained both FIFO frames */
@@ -583,7 +586,8 @@ static rd_t adc_read_one(win_stats_t *w, adc_frame_t *fp)
     if (!is_ack && (f.resp & 0x0400)) {
         w->tot_dev_reset++;
     }
-    if (!is_ack && (f.resp & 0x0003) != 0x0003) {
+    /* DRDY1 [1], DRDY0 [0] (8.6.2): only the channels in use convert */
+    if (!is_ack && (f.resp & RIG_ADC_CH_MASK) != RIG_ADC_CH_MASK) {
         w->tot_no_flag++;
         return RD_STALE; /* no new data: a repeat of the previous sample, kept out of the window stats */
     }
@@ -648,7 +652,7 @@ static void read_feed(win_stats_t *w, rz_drdy_t *dc, int64_t t_us, uint32_t skip
     if (rd == RD_CRC || rd == RD_STALE) {
         w->lost++; /* RD_LOST is counted in adc_read_one */
     }
-    link_adc_sample(t_us, rd == RD_GOOD, f->ch);
+    link_adc_sample(t_us, rd == RD_GOOD, &f->ch[RIG_ADC_CH]);
 }
 
 /* Pinned to core 1 together with the DRDY interrupt. Reads one frame per conversion edge, two when late; the narrow
@@ -882,7 +886,7 @@ static void print_window(const win_stats_t *w, uint32_t sec)
 {
     char a[24], b[24], c[24];
     link_txt("[STAT] t=%" PRIu32 "s n=%" PRIu32 " drdy=%" PRIu32 " lost=%" PRIu32, sec, w->n, w->edges, w->lost);
-    for (int ch = 0; ch < 2; ch++) {
+    for (int ch = RIG_ADC_CH; ch < RIG_ADC_CH + RIG_N_CH; ch++) {
         if (w->n == 0) {
             link_txt(" | ch%d(screw CH%d) no samples", ch, ch + 1);
             continue;
@@ -1078,15 +1082,15 @@ void app_main(void)
     }
     print_status("STATUS after reset", status);
 
-    /* 4. Configure: 24-bit words, DRDY level output, 2 kSPS high-resolution, gain 128 on both channels */
+    /* 4. Configure: 24-bit words, DRDY level output, 2 kSPS high-resolution, the gain and channels of rig.h */
     adc_write_check("MODE", ADC_REG_MODE, ADC_MODE_VAL);
     adc_write_check("GAIN1", ADC_REG_GAIN1, ADC_GAIN1_VAL);
     adc_write_check("CLOCK", ADC_REG_CLOCK, ADC_CLOCK_VAL);
     (void)adc_rreg(ADC_REG_STATUS, &status);
     print_status("STATUS after config", status);
-    link_txt("[ADC] config: OSR=%u HR mode -> nominal 2000 SPS at 8.192 MHz; gain=%d on ch0 and ch1; full scale "
-           "+-%s uV; 1 LSB=%s uV; 24-bit words\n",
-           ADC_OSR, ADC_GAIN, fmt_fixed(fb, sizeof fb, 1.2e6 / ADC_GAIN, 3),
+    link_txt("[ADC] config: OSR=%u HR mode -> nominal 2000 SPS at 8.192 MHz; gain=%d, %d channel(s) from screw "
+           "CH%d; full scale +-%s uV; 1 LSB=%s uV; 24-bit words\n",
+           ADC_OSR, ADC_GAIN, RIG_N_CH, RIG_ADC_CH + 1, fmt_fixed(fb, sizeof fb, 1.2e6 / ADC_GAIN, 3),
            fmt_fixed(fb2, sizeof fb2, ADC_LSB_UV, 5));
 
     /* Start the reader on core 1 (the DRDY ISR is installed from there). */

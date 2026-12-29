@@ -1,7 +1,8 @@
 /*
- * Bench link mode (see link_mode.h, README.md "Link mode"). Link streams: adc_dec (id 1, 2 channels, 1000 Hz nominal,
- * D-016 63-tap FIR / 2, fir_delay 31) and, on the ESP32-S3 rig, adc_raw (id 0, 2 channels, 2000 Hz nominal, the ADC
- * codes as read). Session rules: PROTOCOL.md section 1, USB row: over UART0 on the classic ESP32 (the text report
+ * Bench link mode (see link_mode.h, README.md "Link mode"). Link streams: adc_dec (id 1, 1000 Hz nominal,
+ * D-016 63-tap FIR / 2, fir_delay 31) and, on the ESP32-S3 rig, adc_raw (id 0, 2000 Hz nominal, the ADC codes as
+ * read), RIG_N_CH channels each (rig.h: one geophone on the ESP32-S3 rig, both ADC channels on the classic one).
+ * Session rules: PROTOCOL.md section 1, USB row: over UART0 on the classic ESP32 (the text report
  * shares the port and stops for good when the link starts), over the native USB-Serial/JTAG port on the ESP32-S3 (the
  * text report keeps running on UART0).
  *
@@ -60,13 +61,13 @@
 #define PKT_MAX    PKT_DEC
 #define DATA_Q_LEN 64 /* packets: 2.56 s at 25 per second (no PSRAM on the classic board) */
 #endif
-#define N_CH         2
+#define N_CH         RIG_N_CH
 #define LIVENESS_US  5000000
 #define STOP_WAIT_MS 500 /* the ADC task polls requests at least every 100 ms (its DRDY timeout) */
 #define GAIN_WAIT_MS 100
 #define RATE_HIST    21 /* one point per 500 ms: 10 s */
 #define RATE_STEP_US 500000
-#define FW_VERSION   "bringup-0.3.0"
+#define FW_VERSION   "bringup-0.4.0"
 #define CODE_MAX     8388607
 #define CODE_MIN     (-8388608)
 
@@ -97,7 +98,7 @@ static bool s_acq_running;      /* ADC acquisition for the link: from a START ou
 static int64_t s_last_t_us;     /* DRDY time of the newest raw sample (index s_st[S_RAW].produced - 1) */
 static uint32_t s_req;          /* REQ_*, guarded by s_mux */
 static uint8_t s_req_stop_mask; /* streams the pending REQ_STOP stops */
-static uint8_t s_gain[N_CH] = {RIG_ADC_GAIN, RIG_ADC_GAIN};
+static uint8_t s_gain[N_CH] = {[0 ... N_CH - 1] = RIG_ADC_GAIN}; /* per link channel */
 static uint32_t s_gain_gen;     /* bumped by SET adc.gain.*, guarded by s_mux */
 static uint32_t s_gain_applied; /* last generation the ADC acknowledged */
 static uint32_t s_gain_fail;    /* GAIN1 writes the ADC did not acknowledge (retried) */
@@ -205,8 +206,7 @@ static void pkt_add(int id, uint64_t idx, int64_t t_us, const int32_t *v)
         p->t_us = t_us;
         p->stream = (uint8_t)id;
     }
-    p->s[p->n][0] = v[0];
-    p->s[p->n][1] = v[1];
+    memcpy(p->s[p->n], v, sizeof p->s[0]);
     if (++p->n == (id == S_RAW ? PKT_RAW : PKT_DEC)) {
         pkt_flush(id, false);
     }
@@ -358,8 +358,13 @@ bool link_adc_gain_pending(uint16_t *reg, uint32_t *gen)
 {
     portENTER_CRITICAL(&s_mux);
     bool pending = s_gain_gen != s_gain_applied;
-    /* GAIN1 (SBAS853A 8.6.5, Table 8-18): PGAGAIN1[6:4], PGAGAIN0[2:0], code = log2(gain) */
-    *reg = (uint16_t)((gain_code(s_gain[1]) << 4) | gain_code(s_gain[0]));
+    /* GAIN1 (SBAS853A 8.6.5, Table 8-18): PGAGAIN1[6:4], PGAGAIN0[2:0], code = log2(gain); 0 for a channel that is
+     * off */
+    uint16_t r = 0;
+    for (int i = 0; i < N_CH; i++) {
+        r |= (uint16_t)(gain_code(s_gain[i]) << (4 * (RIG_ADC_CH + i)));
+    }
+    *reg = r;
     *gen = s_gain_gen;
     portEXIT_CRITICAL(&s_mux);
     return pending;
@@ -462,7 +467,7 @@ static void send_config(void)
 {
     uint8_t gain[N_CH];
     float scale[N_CH];
-    static const uint8_t units[N_CH] = {1, 1}; /* V at the ADC input */
+    static const uint8_t units[N_CH] = {[0 ... N_CH - 1] = 1}; /* V at the ADC input */
     portENTER_CRITICAL(&s_mux);
     memcpy(gain, s_gain, sizeof gain);
     portEXIT_CRITICAL(&s_mux);
@@ -720,6 +725,12 @@ static bool key_is(const rzl_set_t *s, const char *k)
     return s->key_len == n && memcmp(s->key, k, n) == 0;
 }
 
+#if RIG_N_CH > 1
+#define GAIN_KEYS "adc.gain.0/1"
+#else
+#define GAIN_KEYS "adc.gain.0"
+#endif
+
 static void on_set(const rzl_frame_t *f)
 {
     rzl_set_t s;
@@ -727,7 +738,7 @@ static void on_set(const rzl_frame_t *f)
         send_err(f->seq, RZL_E_BAD_PAYLOAD, "bad SET payload");
         return;
     }
-    if (key_is(&s, "adc.gain.0") || key_is(&s, "adc.gain.1")) {
+    if (key_is(&s, "adc.gain.0") || (N_CH > 1 && key_is(&s, "adc.gain.1"))) {
         int ch = s.key[s.key_len - 1] - '0';
         int32_t v = s.i32;
         if (s.type != RZL_SET_I32 || v < 1 || v > 128 || (v & (v - 1)) != 0) {
@@ -774,7 +785,7 @@ static void on_set(const rzl_frame_t *f)
         }
         s_status_ms = (uint16_t)s.i32;
     } else {
-        send_err(f->seq, RZL_E_UNKNOWN_KEY, "unknown key (bench firmware: adc.gain.0/1, status.period_ms)");
+        send_err(f->seq, RZL_E_UNKNOWN_KEY, "unknown key (bench firmware: " GAIN_KEYS ", status.period_ms)");
         return;
     }
     send_ack(f->seq);

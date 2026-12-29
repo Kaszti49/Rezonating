@@ -13,6 +13,8 @@ export interface RigHealth {
   agree: number | null;
   agree_n: number;
   baseline: { rest: [number, number]; quiet: number; saved?: string } | null;
+  /** The node has one geophone (D-034): Locate finds no steps. */
+  one_geophone?: boolean;
   warnings: string[];
 }
 

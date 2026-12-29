@@ -6,7 +6,7 @@
   import { api, ApiError } from '../lib/api';
   import { app } from '../lib/store.svelte';
   import type { RecordOptions } from '../lib/types';
-  import { FLOORS, FOOTWEAR, GAIN, PACES, SENSORS, SITE, TARGET, walksApi } from '../lib/walks';
+  import { FLOORS, FOOTWEAR, GAIN, PACES, SITE, TARGET, sensorsFor, walksApi } from '../lib/walks';
   import type { RecordedWalk, WalkPace } from '../lib/walks';
 
   const KEY = 'rzlab.walks';
@@ -175,7 +175,7 @@
         shoes: shoe.shoes,
         pace,
         persons: [person],
-        sensors: SENSORS,
+        sensors: sensorsFor(gains.length),
       }),
     );
   }
@@ -251,7 +251,7 @@
           <span class="chip warn">{gains.map((g) => `x${g}`).join(' / ')}</span>
           <button disabled={busy} onclick={setGain}>Set x{GAIN}</button>
         {/if}
-        <span class="muted">{SITE} · geophones 123 mm apart, line 1 m in front</span>
+        <span class="muted">{SITE} · {gains.length === 1 ? 'one bare geophone' : 'geophones 123 mm apart'}, line 1 m in front</span>
       </div>
       {#if simulated}<div class="banner">This is the simulator, not the rig.</div>{/if}
       {#each blockers as b (b.code)}<div class="inline-err">{b.message}</div>{/each}

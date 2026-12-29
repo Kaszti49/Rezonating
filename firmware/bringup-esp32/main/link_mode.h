@@ -26,8 +26,9 @@ bool link_text_off(void);
 void link_adc_poll(void);
 
 /* One DRDY sample interval while link acquisition runs: t_us = its DRDY ISR time, ok = false when the sample was lost
- * (missed DRDY, failed SPI read), ch = the two codes when ok. Each call is one adc_raw index (sent, or counted in
- * device_dropped); it also runs the D-016 FIR, and every second interval yields one adc_dec index. */
+ * (missed DRDY, failed SPI read), ch = the RIG_N_CH codes sent on the link when ok. Each call is one adc_raw
+ * index (sent, or counted in device_dropped); it also runs the D-016 FIR, and every second interval
+ * yields one adc_dec index. */
 void link_adc_sample(int64_t t_us, bool ok, const int32_t *ch);
 
 /* A GAIN1 register value to write (SET adc.gain.*): true with *reg and *gen when a write is pending. */

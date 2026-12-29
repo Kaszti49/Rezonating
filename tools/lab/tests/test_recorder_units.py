@@ -132,6 +132,14 @@ def test_channel_entries_need_positions_and_use_node_values():
     assert "channel 1" in exc.value.details[0]["msg"]
 
 
+def test_one_geophone_needs_one_position():
+    """The S3 rig since D-034: adc_raw has one channel, and the Walks page sends one bare geophone at the origin."""
+    stream = {"id": 0, "name": "adc_raw", "n_ch": 1, "channels": [{"gain": 2, "scale": 7.2e-8, "units": "V"}]}
+    one = [{"stream": "adc_raw", "ch": 0, "position_m": [0, 0], "mount": "bare"}]
+    entries = channel_entries(stream, SessionForm(**form(sensors=one)), [])
+    assert [(e["ch"], e["gain"], e["mount"], e["position_m"]) for e in entries] == [(0, 2, "bare", [0.0, 0.0])]
+
+
 # ------------------------------------------------------------------------------------------ names
 
 

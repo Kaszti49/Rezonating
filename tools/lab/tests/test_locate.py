@@ -391,6 +391,15 @@ def test_health_warns_when_the_geophones_do_not_move_alike() -> None:
     assert any("move alike" in w for w in loc.view()["health"]["warnings"])
 
 
+def test_one_geophone_is_said_and_finds_no_steps() -> None:
+    ring = SampleRing(1, int(FS * 10))
+    loc = Locator(FakeManager(ring), None)
+    ring.write(0, np.zeros((int(FS), 1), dtype=np.int32))
+    loc.tick()
+    h = loc.view()["health"]
+    assert h["one_geophone"] is True and "one geophone" in h["warnings"][0] and loc.view()["steps"] == 0
+
+
 def test_steps_carry_the_walk_side_and_a_pause_starts_a_new_walk() -> None:
     ring = SampleRing(2, int(FS * 60))
     mgr = FakeManager(ring)

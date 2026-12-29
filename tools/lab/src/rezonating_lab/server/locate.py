@@ -187,6 +187,7 @@ class Locator:
         self._walk_last = -(10**12)
         self._walk_onsets: deque[int] = deque(maxlen=CADENCE_STEPS)
         self._rest: list[float] | None = None
+        self._one_geophone = False  # the node sends one ADC channel (D-034): nothing to compare here
         self._health_at = 0.0
         self._next_id = 1
 
@@ -285,6 +286,8 @@ class Locator:
         agree = sum(1 for s in last if s["agree"]) / len(last) if len(last) >= 5 else None
         quiet = self._det.noise_rms if self._det and self._det.noise_rms > 0 else None
         warnings: list[str] = []
+        if self._one_geophone:
+            warnings.append("This node has one geophone. Steps, sides and live person ID here need two; recording works.")
         if agree is not None and agree < AGREE_MIN:
             warnings.append("The geophones do not move alike: check that the case stands flat and both are firm.")
         b = self.baseline
@@ -299,6 +302,7 @@ class Locator:
             "agree": agree,
             "agree_n": len(last),
             "baseline": b,
+            "one_geophone": self._one_geophone,
             "warnings": warnings,
         }
 
@@ -328,7 +332,12 @@ class Locator:
             return None
         ring = self.mgr.rings.get(sid)
         info = self.mgr.stream_info(sid)
-        if ring is None or info is None or ring.n_ch < 2 or not info.get("fs_hz"):
+        if ring is None or info is None:
+            return None
+        if (ring.n_ch < 2) != self._one_geophone:
+            self._one_geophone = ring.n_ch < 2
+            self._publish_state()
+        if ring.n_ch < 2 or not info.get("fs_hz"):
             return None
         return ring, float(info["fs_hz"])
 
