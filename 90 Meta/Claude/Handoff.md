@@ -1,12 +1,34 @@
 ---
 type: handoff
-updated: 2026-12-25
+updated: 2026-12-29
 ---
 # Handoff
 
 **Read this first every session.** It's the current state in under a page. Rewrite it at the end of each session; don't append.
 
-## Where we are (2026-12-25)
+## Now: Kaszti records at home, from a laptop (from 2026-12-29)
+Kaszti walks 45 recordings alone: first floor wood, ground floor wood, ground floor tiles; each barefoot, socks, slippers, normal shoes, boots; each slow, normal, fast; 10 passes each. Site label "Kaszti's Home". Protocol: `docs/protocols/home-walks-v1.md`.
+
+**Prepare the laptop, then open the app, without being asked for each step** (PowerShell, repo root):
+1. `git status`, then `git pull --rebase`. Local changes or a conflict: stop and ask.
+2. Close an open Lab window first. If a recording is running, wait for it.
+3. Rebuild the UI, or the Walks page is missing: `.venv\Scripts\rzlab.exe build-ui`. No `.venv` yet: `powershell -ExecutionPolicy Bypass -File tools\lab\launcher\Setup-RezonatingLab.ps1` (needs Python 3.10+ and Node.js).
+4. Data root: `Get-Content $env:APPDATA\rzlab\config.toml` must name an existing folder outside the repo (ep-laptop: `C:\Users\enterpartner\Rezonating-recordings`). If there is none, create `Rezonating-recordings` in the user folder and write `data_root = '<full path>'`.
+5. Ask Kaszti to plug in the rig **before** the app opens: the launcher connects it by itself.
+6. **Open the Lab as its own app window, never as a browser tab or an address to click:**
+   `Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','tools\lab\launcher\Start-RezonatingLab.ps1','-Page','walks'`
+   Closing that window stops the server.
+7. Check: `Invoke-RestMethod http://127.0.0.1:8765/api/state` says `connected` and the node is not a simulator. Gain x2 on both channels (the page has a **Set x2** button).
+
+**Then tell Kaszti:** 4 m line, 1 m in front of the device; one trial recording on each floor first. Kaszti presses Record, not Claude. High beep = go; after each pass stand still until the short beep; it stops after pass 10.
+**After the trial:** check on the Review page that 10 walks were counted in the right places. Passes missed (likeliest barefoot on tiles): tune `MIN_THRESHOLD_V` or `MIN_PASS_S` in `tools/lab/src/rezonating_lab/recorder/walks.py`. The WAV always holds everything.
+**Don't commit the new sidecars** until Kaszti has decided about the public repo (Open questions).
+
+## Where we are (2026-12-29)
+**Home recordings** (`docs/protocols/home-walks-v1.md`)
+- The Lab's new **Walks** page counts the passes and stops by itself (WEB_API.md section 17). Verified with the simulator only; the pass limits are in-sample on 2026-12-14. No home recording exists yet.
+- Data root on desktop-db0e1qv: `C:\Users\MSI\Rezonating-recordings`.
+
 **Rezon case** ([[Make the Rezon case]], `hardware/rezon/case/README.md`)
 - Kaszti found a machinist (milling, turning). Revision A is ready to send: `hardware/rezon/case/out/rezon-burkolat-RZ-C-revA.zip` (11 Hungarian A3 sheets, STEP files). Aluminium base, POM top, three hidden screws, three steel feet ([[D-037 Rezon case is an aluminium base with a POM top]], proposed). 0 clashes with the board model; nothing made or tested.
 - **Before machining:** the 25.5 mm geophone bore is confirmed by Kaszti; still confirm the SM-24's height (drawn depth 32.5 assumes 32), choose the M3 insert, one sample set first.
@@ -31,6 +53,7 @@ updated: 2026-12-25
 | Claude | Retro 2026-W52 is done (P-006, P-007 applied). If the SM-24 isn't 32 mm high, change the case depth. Next: assembly panel, stock and prices, order files (a person approves the order); regenerate the PDF cover. Fill in EXP-008; on day 2 score the unchanged model first |
 
 ## Open questions
+- The GitHub repo is public, against D-009 and D-012; and sidecars of a one-person home set show whose pseudonym it is. Kaszti decides before they are committed.
 - Offline alert instead of a built-in UPS: parked by Viktor ([[Offline alert instead of a built-in UPS]]); tell Kaszti.
 - D-036: is a short training walk on a new floor allowed, which accuracy counts, what belongs to Year 1?
 - Delete `_14` too? `_02 _05 _08 _14` are set aside in `Recordings\_suppressed\` on pc-10.

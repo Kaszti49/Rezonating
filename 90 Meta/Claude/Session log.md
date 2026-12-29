@@ -316,3 +316,10 @@ Append-only. Newest at the bottom. One entry per Claude session.
 - **Decided with the team:** Viktor: P-006 and P-007 approved; no built-in UPS from Viktor's side, the offline alert is parked for later; commit and push this session's work; the local change that switched Templater off was put back to the repo's version and an empty `protocols.md` was removed.
 - **Left open:** Kaszti hasn't seen the answer about the UPS; D-034, D-035 and D-036 acceptance; EXP-008's counts; 18 older flags; desktop-o8pjtu7 has no row in [[Workstations]].
 - **Next session should:** start the assembly panel for the Rezon board, then stock and prices, then the order files; ask Kaszti about EXP-008.
+
+## 2026-12-29 (desktop-db0e1qv, work day, Walks page for the home recordings)
+- **Did:** pulled and pushed the repo (`f529b7f`, rebased, no mixed commit). Built the Lab's Walks page: floor, footwear, pace, Record, 3 s, automatic pass count and stop (`recorder/walks.py`, `server/walk_routes.py`, `WalksPage.svelte`, protocol `home-walks-v1`, WEB_API.md section 17). Set the data root on this PC.
+- **Playbooks:** ml-training, verify PASS (L0 gate pass, 11 new tests, svelte check 0 errors, a full 10-pass run in a headless browser with the simulator, `rzlab validate` 0 failed). Four older Lab tests fail on this PC, the timing ones on the untouched commit too (ledger).
+- **Decided with the team:** Kaszti: 3 floors, 5 kinds of footwear, 3 paces, 10 passes each, site "Kaszti's Home".
+- **Left open:** no real-floor recording yet; the public repo and the pseudonym question (ledger).
+- **Next session should:** on the laptop, follow "Now" at the top of the Handoff (pull, build the UI, open the Lab as an app window); then look at the first home recordings on the Review page and count missed or false passes per floor.
